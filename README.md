@@ -1,0 +1,14 @@
+# Tokat Şov
+
+TikTok LIVE için etkileşimli yayın katmanı: izleyiciler takip, paylaşım, beğeni ve hediyeyle karaktere tokat atar; K.O. olunca sohbetten anketle yeni karakter seçilir.
+
+## Kullanım
+1. [TikFinity](https://tikfinity.zerody.one/) uygulamasını açıp TikTok hesabını bağla.
+2. TikTok LIVE Studio / OBS'e tarayıcı (Link) kaynağı ekle, 1080×1920:
+   `https://ertugrulayg-blip.github.io/TokatShow/`
+3. Sol altta "● TikFinity bağlı" görünmeli.
+
+## Ayarlar (adres sonuna)
+`?hp=200&takip=20&paylas=10&begeni=50&anket=30&bg=stage|green|transparent&test=1`
+
+Test: `T` paneli açar; F takip, S paylaş, 1–4 hediye, L beğeni, P anket.
