@@ -173,6 +173,7 @@ function onChat(uid,nick,t){
 // ============ OYUN AKIŞI ============
 function impact(sl,now){
   const dir=sl.dir, side=dir===1?'L':'R', ix=540-dir*150, iy=955, t=sl.tier, w=sl.w||'tokat', kick=w==='tekme'?1.7:w==='yumruk'?1.25:1;
+  if(sl.carried) sl.coins=Math.min(sl.coins,CFG.hp*0.06);
   dmg+=sl.coins; lastNick=sl.nick; lastDir=dir;
   const r=Math.min(1,dmg/CFG.hp), p=Math.min(1,sl.coins/CFG.hp);
   F['c'+side]=Math.min(1,F['c'+side]+(t.flick?0.15:0.45)+p);
@@ -200,6 +201,7 @@ function impact(sl,now){
 }
 function ko(now){
   state='ko'; stateT=now; cur=null; megaT=now; shakeAmt=50;
+  slapQ.length=0; // K.O. olunca sıradaki vuruşlar yeni karaktere devretmez
   play('sfx/ko.mp3',0.8); play('sfx/kalabalik.mp3',0.6);
   later(()=>voice(ch.id+'/ko.mp3',ch.ko,true),700);
 }
@@ -214,7 +216,10 @@ function endPoll(now){
   setChar(poll.opts[rand(best)]); poll=null;
   state='intro'; stateT=now;
 }
-function setChar(C){ ch=C; dmg=0; F=freshFace(); tilt=tiltV=offX=offV=0; bubble=null; preloadChar(C); }
+function setChar(C){
+  // anket sırasında gelen hediyeler: en fazla 6 vuruş taşınır ve her biri hafif vurur (yeni karakter anında bitmesin)
+  if(slapQ.length>6) slapQ.splice(0,slapQ.length-6); slapQ.forEach(q=>{ q.carried=true; q.first=true; });
+  ch=C; dmg=0; F=freshFace(); tilt=tiltV=offX=offV=0; bubble=null; preloadChar(C); }
 
 // ============ SES ============
 // Tüm sesler master'a gider (video kaydı da buradan alır). Dosyalar ses/ klasöründe; yoksa sentez tokat çalar.
