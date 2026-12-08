@@ -32,6 +32,7 @@ body{display:flex;align-items:center;justify-content:center}
   <small style="margin-top:6px">Bu bağlantıyı TikTok LIVE Studio / OBS "Link" kaynağına yapıştır.</small>
   <button id="a_video" style="background:#fe2c55;color:#fff;margin-top:10px">🎬 Video moduna geç</button>
 </div>
+<button id="pstart" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;padding:20px 34px;font:800 22px sans-serif;border:0;border-radius:14px;background:#25f4ee;cursor:pointer;box-shadow:0 8px 30px #000">🎬 Tanıtım videosunu kaydet</button>
 <div id="vpanel" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;width:380px;background:#16121f;color:#fff;font:15px sans-serif;padding:18px;border-radius:14px;box-shadow:0 8px 30px #000">
   <h3 style="margin:0 0 8px">🎬 Takipçi videosu</h3>
   <label>Karakter<br><select id="v_char" style="width:100%;padding:6px;border-radius:6px"></select></label>
@@ -69,9 +70,14 @@ const CFG = {
   likesPerFlick: +(Q.get('begeni') || 50), // kaç beğenide bir fiske
   bg: Q.get('bg') || 'stage',         // stage | green | transparent
   hesap: (Q.get('hesap') || 'ilkinsanvlog').replace(/^@/,''), // ekranda yazan TikTok hesabı
-  video: !!Q.get('video'),            // video modu: takipçi listesiyle kayıtlı kısa video
+  video: !!Q.get('video')||!!Q.get('tanitim'), // video modu: takipçi listesiyle kayıtlı kısa video
+  promo: !!Q.get('tanitim'),          // tanıtım videosu: tüm karakterler sırayla
 };
 if(CFG.video && CFG.bg==='transparent') CFG.bg='stage';
+// Kare kare çizim (yerel sunucu ile MP4 üretmek için): ?tanitim=1&render=1 → renderAll()
+const RENDER=!!Q.get('render'); let VT=0;
+if(RENDER) performance.now=()=>VT;
+const LQ=[]; function later(fn,ms){ LQ.push({at:performance.now()+ms,fn}); }
 const VSLAP = {name:'TAKİPÇİ TOKADI!', slaps:1, shake:14, color:'#25f4ee'};
 const FINAL = {name:'FİNAL TOKADI!',  slaps:1, shake:30, color:'#ff4d2e'};
 // Tek hediyenin toplam jetonuna göre tokat türü
@@ -189,13 +195,14 @@ function impact(sl,now){
   sfx(t.flick?2:t.shake);
   if(t===FOLLOW||t===SHARE) play('sfx/takip.mp3',0.35);
   if(dmg>=CFG.hp){ ko(now); return; }
+  if(CFG.promo&&promo.forceAh){ promo.forceAh=false; const i=Math.floor(Math.random()*ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i],true); return; }
   if(!t.flick){ const x=Math.random();
     if(x<(CFG.video?0.5:0.35)) sayAh(); else if(x<(CFG.video?0.75:0.55)) sayTaunt(); }
 }
 function ko(now){
   state='ko'; stateT=now; cur=null; megaT=now; shakeAmt=50;
   play('sfx/ko.mp3',0.8); play('sfx/kalabalik.mp3',0.6);
-  setTimeout(()=>voice(ch.id+'/ko.mp3',ch.ko,true),700);
+  later(()=>voice(ch.id+'/ko.mp3',ch.ko,true),700);
 }
 function sayTaunt(force){ const i=Math.floor(Math.random()*ch.lines.length); voice(`${ch.id}/t${i+1}.mp3`,ch.lines[i],force); }
 function sayAh(){ const i=Math.floor(Math.random()*ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i]); }
@@ -223,7 +230,9 @@ function load(f){
   if(!bufs.has(f)) bufs.set(f, fetch('ses/'+f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>ac().decodeAudioData(a)).then(b=>{ready.set(f,b);return b;}).catch(()=>null));
   return bufs.get(f);
 }
+const alog=[];
 function play(f,vol=1){
+  if(RENDER){ const b=ready.get(f); if(!b) return 0; const e={b,at:performance.now(),vol,stop(){ e.end=performance.now(); }}; alog.push(e); return {src:e,dur:b.duration}; }
   const b=ready.get(f), A=ac(); if(!b||!A) return 0;
   const s=A.createBufferSource(), g=A.createGain(); s.buffer=b; g.gain.value=vol; s.connect(g).connect(master); s.start(); return {src:s,dur:b.duration};
 }
@@ -236,9 +245,10 @@ function voice(f,txt,force){
   bubble={txt,t0:now,dur:d+700};
 }
 function preloadChar(C){ for(let i=1;i<=8;i++) load(`${C.id}/t${i}.mp3`); for(let i=1;i<=3;i++) load(`${C.id}/ah${i}.mp3`); load(`${C.id}/ko.mp3`); }
-['tokat1','tokat2','tokat3','tokat4','mega','ko','kalabalik','takip'].forEach(n=>load(`sfx/${n}.mp3`));
+['tokat1','tokat2','tokat3','tokat4','mega','ko','kalabalik','takip'].forEach(n=>load(`sfx/${n}.mp3`)); load('anlatici/hook.mp3'); load('anlatici/son.mp3');
 CHARS.forEach(preloadChar);
 function sfx(power){
+  if(RENDER){ if(power>=5) play(power>=26?'sfx/mega.mp3':`sfx/tokat${1+Math.floor(Math.random()*4)}.mp3`,Math.min(1,0.6+power/60)); return; }
   const A=ac(); if(!A) return;
   if(power>=5){ const f=power>=26?'sfx/mega.mp3':`sfx/tokat${1+Math.floor(Math.random()*4)}.mp3`; if(play(f,Math.min(1,0.6+power/60))) return; }
   const t=A.currentTime, len=0.2, buf=A.createBuffer(1,A.sampleRate*len,A.sampleRate), d=buf.getChannelData(0);
@@ -388,6 +398,8 @@ function drawHand(x,y,dir,s,nick,pic){
 let last=performance.now();
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000); last=now;
+  for(let i=LQ.length-1;i>=0;i--) if(now>=LQ[i].at){ const f=LQ[i].fn; LQ.splice(i,1); f(); }
+  if(promo.on) promoTick(now);
   // sırayla tokatlar
   if(state==='fight'){
     if(!cur&&slapQ.length){ cur=slapQ.shift(); cur.t0=now; cur.dur=cur.tier.flick?230:Math.max(140,380-slapQ.length*20); cur.hit=false; }
@@ -397,10 +409,10 @@ function loop(now){
       vid.last=now; const n=vid.names.shift(); addSlaps(n,n,1,null,vid.names.length?VSLAP:FINAL); }
     // kimse vurmuyorsa gıcık laf
     if(!cur&&!slapQ.length&&now-hitT>7000&&now>voiceEnd+4000&&now-stateT>1600) sayTaunt();
-  } else if(state==='ko'&&now-stateT>3500){ if(CFG.video){ state='end'; stateT=now; play('sfx/takip.mp3',0.7); } else startPoll(now); }
-  else if(state==='end'&&now-stateT>4500&&vid.on){ vid.on=false; stopRec(); }
+  } else if(state==='ko'&&now-stateT>3500){ if(CFG.video){ state='end'; stateT=now; play('sfx/takip.mp3',0.7); if(CFG.promo) later(()=>play('anlatici/son.mp3',1.2),400); } else startPoll(now); }
+  else if(state==='end'&&now-stateT>(CFG.promo?5500:4500)&&vid.on){ vid.on=false; stopRec(); }
   else if(state==='poll'&&now>poll.end) endPoll(now);
-  else if(state==='intro'&&now-stateT>1500){ state='fight'; stateT=now; sayTaunt(true); }
+  else if(state==='intro'&&now-stateT>(CFG.promo?900:1500)){ state='fight'; stateT=now; sayTaunt(true); }
   // fizik
   if(state==='ko'){ tilt+=(lastDir*0.55-tilt)*Math.min(1,dt*5); tiltV=0; }
   else { tiltV+=(-tilt*90-tiltV*9)*dt; tilt+=tiltV*dt; }
@@ -410,7 +422,7 @@ function loop(now){
   F.cL=Math.max(base,F.cL-dt*0.12); F.cR=Math.max(base,F.cR-dt*0.12);
   for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.life+=dt; p.vy+=1400*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.life>p.max) parts.splice(i,1); }
   draw(now);
-  requestAnimationFrame(loop);
+  if(!RENDER) requestAnimationFrame(loop);
 }
 
 function draw(now){
@@ -484,12 +496,62 @@ const vid={on:false,names:[],total:0,last:0,title:'',rec:null,chunks:[]};
 function wrapTxt(s,x,y,size,col,maxW,lh){ c.font=`900 ${size}px "Arial Black",Impact,sans-serif`; const out=[]; let ln='';
   for(const w of s.split(' ')){ const t=ln?ln+' '+w:w; if(c.measureText(t).width>maxW&&ln){out.push(ln);ln=w;} else ln=t; } out.push(ln);
   out.forEach((l,i)=>txt(l,x,y+i*lh,size,col)); }
+// ---- tanıtım videosu: karakterler sırayla, "@sen" tokatlıyor ----
+const promo={on:false,i:-1,phase:'',t:0,queued:false,forceAh:false};
+function soruEki(s){ const v=(s.toLowerCase().match(/[aıoueiöü]/g)||['a']).pop(); return {a:'MI',ı:'MI',o:'MU',u:'MU',e:'Mİ',i:'Mİ',ö:'MÜ',ü:'MÜ'}[v]; }
+function promoNext(now){
+  promo.i++; const C=ALLCHARS[promo.i]; if(!C) return;
+  setChar(C); CFG.hp=100; state='intro'; stateT=now; promo.phase='char'; promo.t=now; promo.queued=false;
+  vid.title=`${C.name} ${soruEki(C.name)}?`;
+}
+function promoTick(now){
+  if(promo.phase==='hook'){ if(now-promo.t>2700) promoNext(now); return; }
+  if(state!=='fight') return;
+  const last=promo.i===ALLCHARS.length-1;
+  if(!promo.queued&&now-stateT>1100){ promo.queued=true; promo.forceAh=true; const n=last?3:2;
+    for(let k=0;k<n;k++) addSlaps('sen','sen',last?40:35,null,k===n-1?FINAL:VSLAP); }
+  else if(promo.queued&&!last&&!cur&&!slapQ.length&&now-hitT>700) promoNext(now);
+}
+function startPromo(){
+  ac(); CFG.video=true; vid.on=true; vid.total=0; board.clear(); slapQ.length=0; cur=null;
+  setChar(ALLCHARS[0]); state='wait'; promo.on=true; promo.i=-1; promo.phase='hook'; promo.t=performance.now(); vid.title='';
+  $('pstart').style.display='none'; $('vpanel').style.display='none';
+  if(!RENDER) startRec(); later(()=>play('anlatici/hook.mp3',1.2),300);
+}
+function wavOf(buf){
+  const ch=buf.numberOfChannels, n=buf.length, dv=new DataView(new ArrayBuffer(44+n*ch*2)), ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
+  ws(0,'RIFF'); dv.setUint32(4,36+n*ch*2,true); ws(8,'WAVEfmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,ch,true);
+  dv.setUint32(24,buf.sampleRate,true); dv.setUint32(28,buf.sampleRate*ch*2,true); dv.setUint16(32,ch*2,true); dv.setUint16(34,16,true); ws(36,'data'); dv.setUint32(40,n*ch*2,true);
+  const d=[...Array(ch)].map((_,i)=>buf.getChannelData(i)); let o=44;
+  for(let i=0;i<n;i++) for(let k=0;k<ch;k++){ const v=Math.max(-1,Math.min(1,d[k][i])); dv.setInt16(o,v<0?v*0x8000:v*0x7fff,true); o+=2; }
+  return new Blob([dv.buffer],{type:'audio/wav'});
+}
+async function renderAll(fps=30){
+  await Promise.all([...bufs.values()]);
+  VT=0; startPromo(); let k=0;
+  while(true){
+    VT=k*1000/fps; loop(VT);
+    const s=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]), u8=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u8[i]=s.charCodeAt(i);
+    const blob=new Blob([u8],{type:'image/jpeg'});
+    await fetch('/save?f=frames/'+String(k).padStart(5,'0')+'.jpg',{method:'POST',body:blob});
+    k++; if((state==='end'&&VT-stateT>5600)||k>3600) break;
+  }
+  const dur=VT/1000+0.3, sr=44100, oc=new OfflineAudioContext(2,Math.ceil(dur*sr),sr);
+  for(const e of alog){ const s=oc.createBufferSource(), g=oc.createGain(); s.buffer=e.b; g.gain.value=e.vol*0.8; s.connect(g).connect(oc.destination); s.start(e.at/1000); if(e.end) s.stop(e.end/1000); }
+  await fetch('/save?f=audio.wav',{method:'POST',body:wavOf(await oc.startRendering())});
+  return {frames:k,dur};
+}
 function drawVideoHud(now){
-  if(vid.title) wrapTxt(vid.title,540,345,54,'#fff',980,64);
+  if(CFG.promo){
+    if(promo.phase==='hook'){ const p=Math.min(1,(now-promo.t)/400); c.fillStyle=`rgba(0,0,0,${0.75*p})`; c.fillRect(0,0,W,H);
+      const sc=easeBounce(p); c.save(); c.translate(540,0); c.scale(sc,sc); txt('SENİ EN ÇOK',0,700,100,'#fff'); txt('KİM',0,840,150,'#ffe14d'); txt('SİNİRLENDİRİYOR?',0,980,84,'#fff'); txt('😤',0,1160,140,'#fff','center',0); c.restore(); return; }
+    if(vid.title&&state!=='end'){ const p=Math.min(1,(now-promo.t)/300), sc=0.6+0.4*easeBounce(p); c.save(); c.translate(540,400); c.scale(sc,sc); c.rotate(-0.04); txt(vid.title,0,0,vid.title.length>12?76:96,'#ffe14d'); c.restore();
+      txt(`${promo.i+1} / ${ALLCHARS.length}`,540,1290,40,'#fff','center',0.14); }
+  } else if(vid.title) wrapTxt(vid.title,540,345,54,'#fff',980,64);
   if(vid.total){ const done=vid.total-vid.names.length; txt(`TAKİPÇİ ${done} / ${vid.total}`,540,1290,44,'#25f4ee','center',0.14); }
   if(state==='ko'){ const p=Math.min(1,(now-stateT)/500), sc=easeBounce(p); c.save(); c.translate(540,660); c.scale(sc,sc); c.rotate(-0.08); txt('K.O.!',0,0,230,'#ff2b2b','center',0.1); c.restore();
     txt('@'+cut(lastNick,16)+' bitirdi!',540,1240,58,'#ffe14d'); }
-  if(state==='intro') txt('YENİ KURBAN!',540,560,96,'#ff4d2e');
+  if(state==='intro'&&!CFG.promo) txt('YENİ KURBAN!',540,560,96,'#ff4d2e');
   if(state==='end'){ const p=Math.min(1,(now-stateT)/600);
     c.fillStyle=`rgba(0,0,0,${0.82*p})`; c.fillRect(0,0,W,H);
     const sc=easeBounce(p), pu=1+Math.sin(now/160)*0.04; c.save(); c.translate(540,0); c.scale(sc*pu,sc*pu);
@@ -507,7 +569,7 @@ function startRec(){
   vid.rec.ondataavailable=e=>{ if(e.data.size) vid.chunks.push(e.data); };
   vid.rec.onstop=()=>{ const type=vid.rec.mimeType||mime||'video/webm', ext=type.includes('mp4')?'mp4':'webm';
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(vid.chunks,{type})); a.download=`tokat-${ch.id}-${new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')}.${ext}`; a.click();
-    $('vpanel').style.display='block'; $('v_durum').textContent=`Video indirildi (${ext.toUpperCase()}) ✓`; };
+    $(CFG.promo?'pstart':'vpanel').style.display='block'; $('v_durum').textContent=`Video indirildi (${ext.toUpperCase()}) ✓`; };
   vid.rec.start(500);
 }
 function stopRec(){ if(vid.rec&&vid.rec.state!=='inactive') vid.rec.stop(); else $('vpanel').style.display='block'; }
@@ -567,7 +629,8 @@ $('a_ok').onclick=()=>{ if(document.querySelectorAll('#a_chars input:checked').l
   location.href=ayarUrl()+($('a_test').checked?'&test=1':''); };
 $('a_copy').onclick=()=>{ showLink(); const v=$('ayarLink').value; (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>alertBox('Kopyalandı ✓')).catch(()=>{ $('ayarLink').select(); document.execCommand('copy'); alertBox('Kopyalandı ✓'); }); };
 $('a_video').onclick=()=>{ location.href=location.pathname+'?video=1'+(CFG.hesap!=='ilkinsanvlog'?'&hesap='+encodeURIComponent(CFG.hesap):''); };
-if(CFG.video){
+if(CFG.promo){ $('pstart').style.display='block'; $('pstart').onclick=startPromo; state='wait'; tp.style.display='none'; }
+else if(CFG.video){
   const VT={patron:'Patron bu ay da prim vermedi…',evsahibi:'Ev sahibi kiraya %100 zam yaptı…',spam:'Sabahın 8’inde yine kampanya aradılar…',etiketci:'Markette etiketler yine değişti…',yz:'Yapay zekâ yine “yapamam” dedi…',seytan:'Şeytan yine “bir bölüm daha” dedi…',disguc:'Dış güçler yine iş başında…'};
   $('v_char').innerHTML=ALLCHARS.map((C,i)=>`<option value="${i}">${C.name}</option>`).join('');
   const setT=()=>{ $('v_title').value=VT[ALLCHARS[+$('v_char').value].id]||''; setChar(ALLCHARS[+$('v_char').value]); };
@@ -582,6 +645,6 @@ addEventListener('keydown',e=>{ if(/INPUT|SELECT/.test(e.target.tagName)) return
   else if(k==='l') simLike(50); else if(k==='f') simFollow(); else if(k==='s') simShare(); else if(k==='p'&&state!=='poll') startPoll(performance.now()); });
 
 connect();
-requestAnimationFrame(loop);
+if(!RENDER) requestAnimationFrame(loop);
 </script>
 </body></html>
