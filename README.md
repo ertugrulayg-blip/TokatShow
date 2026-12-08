@@ -12,3 +12,9 @@ TikTok LIVE için etkileşimli yayın katmanı: izleyiciler takip, paylaşım, b
 `?hp=200&takip=20&paylas=10&begeni=50&anket=30&bg=stage|green|transparent&test=1`
 
 Test: `T` paneli açar; F takip, S paylaş, 1–4 hediye, L beğeni, P anket.
+
+## Video modu (takipçi videosu)
+`https://ertugrulayg-blip.github.io/TokatShow/?video=1` — karakter seç, takipçi adlarını yapıştır, Başlat. Her takipçi sırayla tokat atar, sonunda K.O. ve "1000 takipçide canlı: sen vur" kartı; video sesli MP4 olarak iner.
+
+## Sesler
+`ses/` klasöründeki karakter sesleri ve efektler ElevenLabs ile `tools/ses-uret.js` üzerinden üretildi.
