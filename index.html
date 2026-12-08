@@ -80,13 +80,14 @@ if(RENDER) performance.now=()=>VT;
 const LQ=[]; function later(fn,ms){ LQ.push({at:performance.now()+ms,fn}); }
 const VSLAP = {name:'TAKİPÇİ TOKADI!', slaps:1, shake:14, color:'#25f4ee'};
 const FINAL = {name:'FİNAL TOKADI!',  slaps:1, shake:30, color:'#ff4d2e'};
-// Tek hediyenin toplam jetonuna göre tokat türü
+// Tek hediyenin toplam jetonuna göre vuruş türü (w: tokat / yumruk / tekme / mix = sırayla üçü)
 const TIERS = [
-  {min:1000, name:'NÜKLEER TOKAT!', slaps:12, shake:42, color:'#ff2bd6'},
-  {min:100,  name:'MEGA TOKAT!',    slaps:6,  shake:26, color:'#ff4d2e'},
-  {min:10,   name:'ÇİFTE TOKAT!',   slaps:2,  shake:14, color:'#ffb020'},
-  {min:0,    name:'ŞLAK!',          slaps:1,  shake:8,  color:'#ffffff'},
+  {min:1000, name:'NÜKLEER KOMBO!', slaps:12, shake:42, color:'#ff2bd6', w:'mix'},
+  {min:100,  name:'UÇAN TEKME!',    slaps:3,  shake:26, color:'#ff4d2e', w:'tekme'},
+  {min:10,   name:'YUMRUK!',        slaps:2,  shake:16, color:'#ffb020', w:'yumruk'},
+  {min:0,    name:'ŞLAK!',          slaps:1,  shake:8,  color:'#ffffff', w:'tokat'},
 ];
+const WMIX=['tokat','yumruk','tekme'];
 const FOLLOW = {name:'TAKİP TOKADI!', slaps:1, shake:14, color:'#25f4ee'};
 const SHARE  = {name:'PAYLAŞ TOKADI!', slaps:1, shake:10, color:'#fe2c55'};
 const FLICK = {name:'FİSKE', slaps:1, shake:3, color:'#9be7ff', flick:true};
@@ -155,7 +156,7 @@ function addSlaps(nick,uid,coins,pic,tierOv){
   const b=board.get(uid)||{nick,coins:0,slaps:0}; b.nick=nick; b.coins+=coins; b.slaps+=tier.slaps; board.set(uid,b);
   if(slapQ.length>80){ slapQ[slapQ.length-1].coins+=coins; return; }
   const d0=Math.random()<0.5?1:-1;
-  for(let i=0;i<tier.slaps;i++) slapQ.push({nick,pic,coins:coins/tier.slaps,tier,dir:i%2?-d0:d0,first:i===0});
+  for(let i=0;i<tier.slaps;i++) slapQ.push({nick,pic,coins:coins/tier.slaps,tier,dir:i%2?-d0:d0,first:i===0,w:tier.w==='mix'?WMIX[i%3]:(tier.w||'tokat')});
 }
 function onLike(n,nick,pic){
   likeAcc+=n;
@@ -169,24 +170,26 @@ function onChat(uid,nick,t){
 
 // ============ OYUN AKIŞI ============
 function impact(sl,now){
-  const dir=sl.dir, side=dir===1?'L':'R', ix=540-dir*150, iy=955, t=sl.tier;
+  const dir=sl.dir, side=dir===1?'L':'R', ix=540-dir*150, iy=955, t=sl.tier, w=sl.w||'tokat', kick=w==='tekme'?1.7:w==='yumruk'?1.25:1;
   dmg+=sl.coins; lastNick=sl.nick; lastDir=dir;
   const r=Math.min(1,dmg/CFG.hp), p=Math.min(1,sl.coins/CFG.hp);
   F['c'+side]=Math.min(1,F['c'+side]+(t.flick?0.15:0.45)+p);
-  F['sw'+side]=Math.min(1,F['sw'+side]+p*2.2+0.01);
+  F['sw'+side]=Math.min(1,F['sw'+side]+p*2.2*kick+0.01);
   F['b'+side]=Math.min(1,Math.max(F['b'+side]+p*3+0.012, r*1.2));
   if(r>0.6){ const v=(r-0.6)*2.2; F.bL=Math.max(F.bL,v); F.bR=Math.max(F.bR,v); }
   F.band=r>0.75?2:r>0.4?1:0; F.tooth=F.tooth||r>0.55;
-  tiltV+=dir*(3+t.shake*0.15); offV+=dir*(500+t.shake*25);
+  tiltV+=dir*(3+t.shake*0.15)*kick; offV+=dir*(500+t.shake*25)*kick;
   shakeAmt=Math.max(shakeAmt,t.shake); hitT=now; if(t.shake>=26) megaT=now;
   for(let i=0;i<10+t.shake;i++){ const a=(Math.random()-0.5)*2.4, v=300+Math.random()*900;
     parts.push({x:ix,y:iy,vx:Math.cos(a)*v*dir,vy:Math.sin(a)*v-200,life:0,max:0.5+Math.random()*0.5,col:rand(['#fff','#ffe14d',t.color,'#ff8a3d']),sz:10+Math.random()*16}); }
   if(sl.first){
+    if(t.w==='mix') floats.push({txt:{tokat:'ŞLAK!',yumruk:'GÜM!',tekme:'PAT!'}[w],x:ix+dir*40,y:iy+90,col:'#fff',size:56,t0:now,dur:600,rot:dir*0.12});
     floats.push({txt:t.name,x:ix+dir*-40,y:iy-60,col:t.color,size:t.flick?44:(t.shake>=26?96:70),t0:now,dur:900,rot:-dir*0.15});
     floats.push({txt:'@'+cut(sl.nick,16),x:540,y:720,col:'#fff',size:58,t0:now,dur:1600,pic:sl.pic,rise:160});
     while(floats.length>10) floats.shift();
   }
-  sfx(t.flick?2:t.shake);
+  if(t.w==='mix'&&!sl.first) floats.push({txt:{tokat:'ŞLAK!',yumruk:'GÜM!',tekme:'PAT!'}[w],x:ix+dir*40,y:iy+90,col:'#fff',size:56,t0:now,dur:600,rot:dir*0.12});
+  sfx(t.flick?2:t.shake,w);
   if(t===FOLLOW||t===SHARE) play('sfx/takip.mp3',0.35);
   if(dmg>=CFG.hp){ ko(now); return; }
   if(CFG.promo&&promo.forceAh){ promo.forceAh=false; const i=Math.floor(Math.random()*ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i],true); return; }
@@ -240,12 +243,14 @@ function voice(f,txt,force){
   bubble={txt,t0:now,dur:d+700};
 }
 function preloadChar(C){ for(let i=1;i<=8;i++) load(`${C.id}/t${i}.mp3`); for(let i=1;i<=3;i++) load(`${C.id}/ah${i}.mp3`); load(`${C.id}/ko.mp3`); }
-['tokat1','tokat2','tokat3','tokat4','mega','ko','kalabalik','takip'].forEach(n=>load(`sfx/${n}.mp3`)); load('anlatici/hook.mp3'); load('anlatici/son.mp3');
+['tokat1','tokat2','tokat3','tokat4','yumruk1','yumruk2','tekme','mega','ko','kalabalik','takip'].forEach(n=>load(`sfx/${n}.mp3`)); load('anlatici/hook.mp3'); load('anlatici/son.mp3');
 CHARS.forEach(preloadChar);
-function sfx(power){
-  if(RENDER){ if(power>=5) play(power>=26?'sfx/mega.mp3':`sfx/tokat${1+Math.floor(Math.random()*4)}.mp3`,Math.min(1,0.6+power/60)); return; }
+function sfx(power,w){
+  const v=Math.min(1,0.6+power/60);
+  const sf=w==='tekme'?'sfx/tekme.mp3':w==='yumruk'?`sfx/yumruk${1+Math.floor(Math.random()*2)}.mp3`:power>=26?'sfx/mega.mp3':`sfx/tokat${1+Math.floor(Math.random()*4)}.mp3`;
+  if(RENDER){ if(power>=5){ if(!play(sf,v)) play('sfx/tokat1.mp3',v); if(power>=26&&w!=='tokat') play('sfx/mega.mp3',0.5); } return; }
   const A=ac(); if(!A) return;
-  if(power>=5){ const f=power>=26?'sfx/mega.mp3':`sfx/tokat${1+Math.floor(Math.random()*4)}.mp3`; if(play(f,Math.min(1,0.6+power/60))) return; }
+  if(power>=5){ const ok=play(sf,v)||play('sfx/tokat1.mp3',v); if(power>=26&&w&&w!=='tokat') play('sfx/mega.mp3',0.5); if(ok) return; }
   const t=A.currentTime, len=0.2, buf=A.createBuffer(1,A.sampleRate*len,A.sampleRate), d=buf.getChannelData(0);
   for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);
   const src=A.createBufferSource(); src.buffer=buf;
@@ -372,15 +377,28 @@ function drawHead(C,f,x,y,s,o){
 }
 function drawChar(C,f,x,y,s,o){ drawBody(C,x+(o.bodyOff||0),y+215*s,s); drawHead(C,f,x+(o.headOff||0),y,s,o); }
 
-function drawHand(x,y,dir,s,nick,pic){
+function drawHand(x,y,dir,s,nick,pic,w){
   c.save(); c.translate(x,y); c.scale(dir*s,s);
   c.strokeStyle='#ffffff88'; c.lineWidth=8; c.lineCap='round';
   for(const dy of [-50,0,50]){ c.beginPath(); c.moveTo(-470,dy); c.lineTo(-620,dy); c.stroke(); }
-  rr(-450,-72,290,144,30,'#2d6cdf'); rr(-185,-80,34,160,10,'#fff');
   const sk='#f6cba3';
-  rr(-160,-88,180,176,62,sk);
-  [[-82,140],[-40,158],[2,150],[44,124]].forEach(([fy,len])=>rr(-10,fy,len,36,18,sk));
-  ell(-55,-100,30,62,sk,-0.9);
+  if(w==='tekme'){ // kot pantolonlu bacak + spor ayakkabı
+    rr(-700,-78,560,156,40,'#2f4f8f'); c.strokeStyle='#ffd27a'; c.lineWidth=5; c.setLineDash([14,10]); c.beginPath(); c.moveTo(-690,50); c.lineTo(-150,50); c.stroke(); c.setLineDash([]);
+    rr(-175,-70,50,140,14,sk);
+    rr(-150,-95,230,170,70,'#ff4d2e'); rr(-155,55,250,46,20,'#fff'); rr(-30,-80,60,20,8,'#fff');
+    c.strokeStyle='#fff'; c.lineWidth=7; for(const lx of [-110,-80,-50]){ c.beginPath(); c.moveTo(lx,-80); c.lineTo(lx+18,-40); c.stroke(); }
+    ell(30,-20,22,30,'#ffffff55');
+  } else if(w==='yumruk'){ // boks eldiveni
+    rr(-450,-72,290,144,30,'#2d6cdf');
+    rr(-215,-82,48,164,14,'#fff');
+    rr(-190,-110,225,220,95,'#e0262f'); ell(-95,92,70,36,'#c81f28',0.1); ell(-55,-60,55,22,'#ff7a80',-0.3);
+    c.strokeStyle='#8f1018'; c.lineWidth=6; c.beginPath(); c.moveTo(-150,40); c.quadraticCurveTo(-60,70,-20,40); c.stroke();
+  } else {
+    rr(-450,-72,290,144,30,'#2d6cdf'); rr(-185,-80,34,160,10,'#fff');
+    rr(-160,-88,180,176,62,sk);
+    [[-82,140],[-40,158],[2,150],[44,124]].forEach(([fy,len])=>rr(-10,fy,len,36,18,sk));
+    ell(-55,-100,30,62,sk,-0.9);
+  }
   c.restore();
   // kolun üstüne tokat atanın adı (aynalanmadan)
   const sx=x+dir*(-305)*s;
@@ -439,7 +457,8 @@ function draw(now){
   if(cur&&state==='fight'){
     const t=Math.min(1,(now-cur.t0)/cur.dur), d=cur.dir, s=cur.tier.flick?0.8:1.3, contact=540-d*330;
     const hx= t<0.5 ? (540-d*1250)+(contact-(540-d*1250))*Math.pow(t/0.5,2) : contact-d*900*Math.pow((t-0.5)/0.5,2);
-    drawHand(hx,955-(t>0.5?(t-0.5)*120:0),d,s,cur.nick,cur.pic);
+    const ky=cur.w==='tekme'?(t<0.5?260*(1-t/0.5):0):0; // tekme aşağıdan yükselir
+    drawHand(hx,955+ky-(t>0.5?(t-0.5)*120:0),d,s,cur.nick,cur.pic,cur.w);
   }
   // parçacıklar
   for(const p of parts){ c.globalAlpha=1-p.life/p.max; star(p.x,p.y,p.sz,p.col,p.life*8); } c.globalAlpha=1;
@@ -471,10 +490,10 @@ function draw(now){
   // liderlik
   rr(24,290,440,270,22,'#0008'); txt('EN ÇOK TOKATLAYAN',244,325,28,'#ffe14d','center',0.1);
   [...board.values()].sort((a,b)=>b.coins-a.coins).slice(0,5).forEach((b,i)=>{
-    txt(`${i+1}. ${cut(b.nick,13)}`,44,372+i*40,26,i?'#fff':'#ffd54a','left',0.1); txt(`${b.slaps} tokat`,444,372+i*40,24,'#ddd','right',0.1); });
+    txt(`${i+1}. ${cut(b.nick,13)}`,44,372+i*40,26,i?'#fff':'#ffd54a','left',0.1); txt(`${b.slaps} vuruş`,444,372+i*40,24,'#ddd','right',0.1); });
   // tarife
-  rr(616,290,440,270,22,'#0008'); txt('TOKAT TARİFESİ',836,325,28,'#ffe14d','center',0.1);
-  [['➕ Takip et','Tokat','#25f4ee'],['↗ Paylaş','Tokat','#fe2c55'],[`👍 ${CFG.likesPerFlick} beğeni`,'Fiske','#9be7ff'],['🌹 Gül (1 jeton)','Tokat','#fff'],['10+ / 100+ jeton','Çifte/MEGA','#ffb020']]
+  rr(616,290,440,350,22,'#0008'); txt('VURUŞ TARİFESİ',836,325,28,'#ffe14d','center',0.1);
+  [['➕ Takip et','Tokat','#25f4ee'],['↗ Paylaş','Tokat','#fe2c55'],[`👍 ${CFG.likesPerFlick} beğeni`,'Fiske','#9be7ff'],['🌹 Gül (1 jeton)','Tokat','#fff'],['10+ jeton','🥊 Yumruk','#ffb020'],['100+ jeton','🦶 Tekme','#ff4d2e'],['1000+ jeton','💥 Kombo','#ff2bd6']]
     .forEach(([a,b,col],i)=>{ txt(a,636,372+i*40,24,'#fff','left',0.1); txt(b,1036,372+i*40,26,col,'right',0.1); });
   // K.O.
   if(state==='ko'){ const p=Math.min(1,(now-stateT)/500), sc=easeBounce(p); c.save(); c.translate(540,660); c.scale(sc,sc); c.rotate(-0.08); txt('K.O.!',0,0,230,'#ff2b2b','center',0.1); c.restore();
