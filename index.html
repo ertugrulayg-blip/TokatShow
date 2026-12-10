@@ -209,8 +209,8 @@ function impact(sl,now){
   sfx(t.flick?2:(t.w==='mix'&&!sl.first?20:t.shake),w);
   if(t===FOLLOW||t===SHARE) play('sfx/takip.mp3',0.35);
   if(dmg>=CFG.hp){ ko(now); return; }
-  if(CFG.seri){ if(!slapQ.length){ const i=Math.floor(Math.random()*ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i],true); } return; }
-  if(CFG.promo&&promo.forceAh){ promo.forceAh=false; const i=Math.floor(Math.random()*ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i],true); return; }
+  if(CFG.seri){ if(!slapQ.length){ const i=pickNo("ah",ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i],true); } return; }
+  if(CFG.promo&&promo.forceAh){ promo.forceAh=false; const i=pickNo("ah",ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i],true); return; }
   if(!t.flick){ const x=Math.random();
     if(x<(CFG.video?0.5:0.35)) sayAh(); else if(x<(CFG.video?0.75:0.55)) sayTaunt(); }
 }
@@ -220,8 +220,12 @@ function ko(now){
   play('sfx/ko.mp3',0.8); play('sfx/kalabalik.mp3',0.6);
   later(()=>voice(ch.id+'/ko.mp3',ch.ko,true),700);
 }
-function sayTaunt(force){ const i=Math.floor(Math.random()*ch.lines.length); voice(`${ch.id}/t${i+1}.mp3`,ch.lines[i],force); }
-function sayAh(){ const i=Math.floor(Math.random()*ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i]); }
+// aynı lafı art arda söylemesin: son kullanılanlar dışından seç (ah: 3 lafı sırayla karışık, laflar: son 4 hariç)
+const said={};
+function pickNo(k,n){ const key=ch.id+k, h=said[key]||(said[key]=[]), av=Math.min(h.length,k==="ah"?n-1:Math.min(4,n-1)), recent=h.slice(-av);
+  const free=[...Array(n).keys()].filter(i=>!recent.includes(i)); const i=rand(free.length?free:[...Array(n).keys()]); h.push(i); if(h.length>8) h.shift(); return i; }
+function sayTaunt(force){ const i=pickNo("t",ch.lines.length); voice(`${ch.id}/t${i+1}.mp3`,ch.lines[i],force); }
+function sayAh(){ const i=pickNo("ah",ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i]); }
 function startPoll(now){
   const opts=CHARS.slice(0,9); // tüm karakterler, az önce biten dahil
   poll={opts,votes:opts.map(()=>0),voters:new Set(),end:now+CFG.pollSec*1000}; state='poll'; stateT=now; cur=null;
