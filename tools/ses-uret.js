@@ -31,6 +31,16 @@ const KARAKTER = {
       "Siz uyurken biz çalışıyoruz!", "İnternetiniz bizim yüzümüzden yavaş!", "Bu yayını da biz izliyoruz!", "Maçı da biz sattık!"],
     ah: ["[pained] Ay! Bu planda yoktu!", "[shocked] Oha! Gözlüğüm!", "[pained] Ahh! Gizli kimliğim!"],
     ko: "[groaning, weak] Planımız... suya düştü... çekiliyoruz..." },
+  kantinci: { ses: "seyfullah", tag: "[cheeky, stingy, fast-talking street vendor]",
+    lines: ["Kaşarlı tost istedin, kaşarın resmini koydum!", "Sucuklu tost mu? Sucuk geçen hafta bitti!", "Ayrana biraz su kattım, sağlıklı olsun diye!", "Çayı dördüncü kez demledim, rengi aynı!",
+      "Hamburgerin köftesi yok, ekmeği bol koydum!", "Bozuk yok, üstünü sakız vereyim!", "Simit dünden ama dünkü daha çıtır!", "Karışık tost: biraz ekmek, biraz da ekmek!"],
+    ah: ["[pained] Ay! Tostum yandı!", "[shocked] Oha! Tezgâha vurma!", "[pained] Ahh! Önlüğüm!"],
+    ko: "[groaning, weak] Tamam tamam... kaşarı bol koyacağım..." },
+  kanka: { ses: "film", tag: "[lazy, casual, chill, unbothered]",
+    lines: ["Tamam kanka, beş dakikaya oradayım!", "Çıktım çıktım, yoldayım kanka!", "Kanka bir duş alıp geliyorum, beş dakika!", "Ya trafik var kanka, az kaldı!",
+      "Kapıdayım kanka... kendi kapımda ama!", "Kanka şarjım bitiyor, ben seni ararım!", "Otobüs kaçtı ya, bir sonrakine binerim!", "Sen çayı söyle, ben geldim sayılır!"],
+    ah: ["[shocked] Ay! Kanka ne yapıyorsun?", "[annoyed] Oha! Geliyorum dedim ya!", "[pained] Ahh! Saçım bozuldu!"],
+    ko: "[groaning, weak] Tamam kanka... bir dahakine erken çıkarım..." },
 };
 const EFEKT = [
   ["sfx/tokat1.mp3", 0.6, "a single loud cartoon face slap, sharp skin smack, comedic, dry"],
