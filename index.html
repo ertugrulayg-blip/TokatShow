@@ -242,8 +242,10 @@ function startPoll(now){
 }
 // K.O. sonrası kendiliğinden sıradaki karakter: son 3 karakter tekrar gelmez (hepsi dönmeden aynısı çıkmaz)
 const charHist=[];
+let nextCh=null; // sıradaki karakter önceden seçilir (üstte küçük yazı)
+function pickNext(){ const n=CHARS.length, h=[...charHist,ch.id].slice(-Math.min(3,n-1)); const free=CHARS.filter(c=>!h.includes(c.id)); nextCh=rand(free.length?free:CHARS.filter(c=>c.id!==ch.id)); }
 function autoNext(now){ const n=CHARS.length; charHist.push(ch.id); while(charHist.length>Math.min(3,n-1)) charHist.shift();
-  const free=CHARS.filter(c=>!charHist.includes(c.id)); setChar(rand(free.length?free:CHARS.filter(c=>c.id!==ch.id))); state='intro'; stateT=now; }
+  if(!nextCh||nextCh.id===ch.id) pickNext(); setChar(nextCh); pickNext(); state='intro'; stateT=now; }
 function endPoll(now){
   const mx=Math.max(...poll.votes), best=poll.votes.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
   setChar(poll.opts[rand(best)]); poll=null;
@@ -549,7 +551,11 @@ function draw(now){
     if(seri.S){ const t=seri.S.title; t.forEach((l,i)=>txt(l,540,95+i*110,i?100:76,i?'#ffe14d':'#fff')); }
     rr(140,275,800,40,20,'#000a'); const w=800*(1-ratio); if(w>4) rr(140,275,Math.max(40,w),40,20,`hsl(${120*(1-ratio)},85%,48%)`);
     drawVideoHud(now); return; }
-  txt(ch.name,540,105,ch.name.length>12?66:84,'#ffe14d');
+  const nsz=ch.name.length>12?66:84; txt(ch.name,540,105,nsz,'#ffe14d');
+  if(CFG.secim!=='anket'){ if(!nextCh) pickNext(); c.font=`900 ${nsz}px "Arial Black",Impact,sans-serif`; const nw=c.measureText(ch.name).width, s1='SIRADAKİ', s2=nextCh.name;
+    c.font='900 26px "Arial Black",Impact,sans-serif'; const sw=Math.max(c.measureText(s1).width,c.measureText(s2).width), x0=540+nw/2+22;
+    if(x0+sw<1070){ txt(s1,x0,88,20,'#ffffffaa','left',0.12); txt(s2,x0,118,26,'#fff','left',0.14); }
+    else txt(s1+': '+s2,1060,36,22,'#ffffffcc','right',0.14); }
   rr(90,160,900,58,29,'#000a'); const hpw=900*(1-ratio);
   if(hpw>4) rr(90,160,Math.max(58,hpw),58,29,`hsl(${120*(1-ratio)},85%,48%)`);
   txt(`DAYANIKLILIK  ${Math.max(0,Math.ceil(CFG.hp-dmg))} / ${CFG.hp}`,540,190,30,'#fff','center',0.12);
