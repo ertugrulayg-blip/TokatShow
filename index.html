@@ -66,7 +66,7 @@ body{display:flex;align-items:center;justify-content:center}
 const Q = new URLSearchParams(location.search);
 const CFG = {
   wsUrl: Q.get('ws') || 'ws://localhost:21213/', // TikFinity WebSocket
-  hp: +(Q.get('hp') || 100),          // K.O. için gereken puan (1 jeton = 1 puan)
+  hp: +(Q.get('hp') || 250),          // K.O. için gereken puan (1 jeton = 1 puan)
   tavan: +(Q.get('tavan') || 25),     // tek hediye en fazla canın %'si kadar vurur (1000 jeton tek seferde öldürmesin)
   followDmg: +(Q.get('takip') || 20), // takip edene tokat (puan, kişi başı 1 kez)
   shareDmg: +(Q.get('paylas') || 10), // paylaşana tokat (puan, kişi başı dakikada 1)
@@ -123,6 +123,18 @@ const CHARS = [
  {id:'kanka', name:'KANKA', skin:'#e6b28a', hair:'backcap', hairColor:'#2a1c12', brow:'#2a1c12', shirt:'#6f4fd0', acc:'hoodie',
   lines:['Tamam kanka, beş dakikaya oradayım!','Çıktım çıktım, yoldayım kanka!','Kanka bir duş alıp geliyorum, beş dakika!','Ya trafik var kanka, az kaldı!','Kapıdayım kanka... kendi kapımda ama!','Kanka şarjım bitiyor, ben seni ararım!','Otobüs kaçtı ya, bir sonrakine binerim!','Sen çayı söyle, ben geldim sayılır!'],
   ah:['Ay! Kanka ne yapıyorsun?','Oha! Geliyorum dedim ya!','Ahh! Saçım bozuldu!'], ko:'Tamam kanka... bir dahakine erken çıkarım...'},
+ {id:'kargocu', rate:0.98, name:'KARGOCU', skin:'#e7b088', hair:'cap', capTxt:'KARGO', hairColor:'#8a5a1e', brow:'#2b1d14', shirt:'#b07a2a',
+  lines:['Kapıda yoktunuz, not bıraktım!','Ben aradım, siz açmadınız efendim!','Kolinizi komşuya verdim, hangi komşu bilmiyorum!','Kırılacak eşya mı? Fırlattım ama sağlam!','Teslim edildi yazıyor, ama bende!','Asansör yok, kargonuzu aşağıdan alın!','Saat dokuzla on sekiz arası gelirim!','Şubeden alırsınız artık, yarın!'],
+  ah:['Ay! Kolim düştü!','Oha! İmza at, vurma!','Ahh! Şapkam!'], ko:'Tamam... kapıya kadar getireceğim...'},
+ {id:'taksici', rate:0.9, name:'TAKSİCİ', skin:'#dca57c', hair:'cap', capTxt:'TAKSİ', hairColor:'#2a2a2a', brow:'#1e1612', shirt:'#e8b400', mustache:true,
+  lines:['Kısa yoldan götürüyorum, merak etme!','Taksimetre arızalı abi, pazarlık yapalım!','Klima bozuk, camı açayım!','O tarafa gitmem abi, trafik var!','Kartla ödeme yok, nakit olacak!','Bu yolu en iyi ben bilirim, otobanı dolaşalım!','Bozuk yok, üstü kalsın artık!','Ben bu işi otuz yıldır yapıyorum abi!'],
+  ah:['Ay! Direksiyon!','Oha! Arabada vurulmaz!','Ahh! Bıyığım!'], ko:'Tamam abi... taksimetreyi açıyorum...'},
+ {id:'spoilerci', rate:1.1, name:'SPOİLERCİ', skin:'#eab48c', hair:'cap', capTxt:'SPOILER', hairColor:'#c8202c', brow:'#3a2416', shirt:'#2f5fa8',
+  lines:['Sonunda katil uşak çıkıyor!','O karakter ikinci sezonda ölüyor!','Maçın sonucunu söyleyeyim mi? Üç bir!','Filmin sonunda hepsi rüyaymış!','Daha izlemedin mi? Ben söyleyeyim!','Final bölümünde ağladım, sen de ağlarsın!','Kitabı okudum, dizide sonu farklı!','Spoiler vermiyorum ama, ölüyor!'],
+  ah:['Ay! Söylemeyecektim!','Oha! Spoiler bu da!','Ahh! Burnum!'], ko:'Tamam... bir daha... sonunu söylemeyeceğim...'},
+ {id:'matkapci', rate:0.9, name:'MATKAPÇI KOMŞU', skin:'#efc29a', hair:'bald', hairColor:'#4a3a2a', brow:'#4a3a2a', shirt:'#4f6b3a', mustache:true,
+  lines:['Pazar sabahı yedi, matkap zamanı!','Sadece bir delik açacağım, bir saat sürer!','Duvarı yıkıyorum, salon genişleyecek!','Gece yarısı mobilya sürüklemek en güzeli!','Tadilat üç ay sürecek komşu!','Çekiç sesine alışırsın zamanla!','Bir delik daha, bir delik daha!','Öğle uykusu mu? Ben de matkap!'],
+  ah:['Ay! Matkabım!','Oha! Duvara vur, bana değil!','Ahh! Kulağım!'], ko:'Tamam komşu... tadilat bitti...'},
 ];
 const ALLCHARS=[...CHARS];
 { const ks=(Q.get('k')||'').split(',').filter(x=>x!=='').map(Number).filter(i=>ALLCHARS[i]);
@@ -179,7 +191,7 @@ function onLike(n,nick,pic){
 }
 function onChat(uid,nick,t){
   if(state!=='poll') return;
-  const m=t.match(/^\s*!?([1-9])\b/); if(!m||+m[1]>poll.opts.length||poll.voters.has(uid)) return;
+  const m=t.match(/^\s*!?(1[0-9]|[1-9])\b/); if(!m||+m[1]>poll.opts.length||poll.voters.has(uid)) return;
   poll.voters.add(uid); poll.votes[+m[1]-1]++;
 }
 
@@ -228,7 +240,7 @@ function pickNo(k,n){ const key=ch.id+k, h=said[key]||(said[key]=[]), av=Math.mi
 function sayTaunt(force){ const i=pickNo("t",ch.lines.length); voice(`${ch.id}/t${i+1}.mp3`,ch.lines[i],force); }
 function sayAh(){ const i=pickNo("ah",ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i]); }
 function startPoll(now){
-  const opts=CHARS.slice(0,9); // tüm karakterler, az önce biten dahil
+  const opts=CHARS; // tüm karakterler, az önce biten dahil
   poll={opts,votes:opts.map(()=>0),voters:new Set(),end:now+CFG.pollSec*1000}; state='poll'; stateT=now; cur=null;
 }
 // K.O. sonrası kendiliğinden sıradaki karakter: son 3 karakter tekrar gelmez (hepsi dönmeden aynısı çıkmaz)
@@ -361,7 +373,7 @@ function drawHead(C,f,x,y,s,o){
     if(C.hair==='curlers') for(let i=-2;i<=2;i++){ c.save(); c.translate(i*72,-238+Math.abs(i)*28); c.rotate(i*0.25); rr(-28,-18,56,36,16,i%2?'#7fc8f8':'#ff8fc8'); c.fillStyle='#0002'; for(let k=-1;k<=1;k++) c.fillRect(k*14-2,-18,4,36); c.restore(); }
   } else if(C.hair==='cap'){
     c.fillStyle=hc; c.beginPath(); c.ellipse(0,-118,198,150,0,Math.PI,0); c.fill();
-    ell(0,-112,232,30,shade(hc,-0.3)); txt('ZAM',0,-180,58,'#fff','center',0);
+    ell(0,-112,232,30,shade(hc,-0.3)); if(C.capTxt) txt(C.capTxt,0,-180,C.capTxt.length>4?46:58,'#fff','center',0);
   } else if(C.hair==='robot'){
     c.strokeStyle='#4a5568'; c.lineWidth=10; c.beginPath(); c.moveTo(0,-232); c.lineTo(0,-300); c.stroke();
     ell(0,-305,18,18,Math.floor(now/400)%2?'#f56565':'#742a2a');
