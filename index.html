@@ -17,7 +17,8 @@ body{display:flex;align-items:center;justify-content:center}
 <button id="gear" title="Ayarlar">⚙️</button>
 <div id="ayar">
   <h3>⚙️ Tokat Şov ayarları</h3>
-  <label>K.O. puanı <input type="number" id="a_hp" min="20" step="10"></label>
+  <label>K.O. puanı (can) <input type="number" id="a_hp" min="20" step="10"></label>
+  <label>Tek hediye en çok (% can) <input type="number" id="a_tavan" min="5" max="100" step="5"></label>
   <small>Düşük = sık K.O. ve anket. Az izleyicide 100 iyi.</small>
   <label>Takip tokadı (puan) <input type="number" id="a_takip" min="0"></label>
   <label>Paylaş tokadı (puan) <input type="number" id="a_paylas" min="0"></label>
@@ -65,7 +66,8 @@ body{display:flex;align-items:center;justify-content:center}
 const Q = new URLSearchParams(location.search);
 const CFG = {
   wsUrl: Q.get('ws') || 'ws://localhost:21213/', // TikFinity WebSocket
-  hp: +(Q.get('hp') || 200),          // K.O. için gereken puan (1 jeton = 1 puan)
+  hp: +(Q.get('hp') || 500),          // K.O. için gereken puan (1 jeton = 1 puan)
+  tavan: +(Q.get('tavan') || 25),     // tek hediye en fazla canın %'si kadar vurur (1000 jeton tek seferde öldürmesin)
   followDmg: +(Q.get('takip') || 20), // takip edene tokat (puan, kişi başı 1 kez)
   shareDmg: +(Q.get('paylas') || 10), // paylaşana tokat (puan, kişi başı dakikada 1)
   pollSec: +(Q.get('anket') || 30),   // anket süresi (sn)
@@ -164,10 +166,11 @@ function handle(ev,d){
 }
 function addSlaps(nick,uid,coins,pic,tierOv){
   const tier=tierOv||TIERS.find(t=>coins>=t.min);
+  const dmg=CFG.video?coins:Math.min(coins,CFG.hp*CFG.tavan/100); // canlıda tek hediyenin hasarı sınırlı
   const b=board.get(uid)||{nick,coins:0,slaps:0}; b.nick=nick; b.coins+=coins; b.slaps+=tier.slaps; board.set(uid,b);
-  if(slapQ.length>80){ slapQ[slapQ.length-1].coins+=coins; return; }
+  if(slapQ.length>80){ slapQ[slapQ.length-1].coins+=dmg; return; }
   const d0=Math.random()<0.5?1:-1;
-  for(let i=0;i<tier.slaps;i++) slapQ.push({nick,pic,coins:coins/tier.slaps,tier,dir:i%2?-d0:d0,first:i===0,w:tier.w==='mix'?WMIX[i%3]:(tier.w||'tokat')});
+  for(let i=0;i<tier.slaps;i++) slapQ.push({nick,pic,coins:dmg/tier.slaps,tier,dir:i%2?-d0:d0,first:i===0,w:tier.w==='mix'?WMIX[i%3]:(tier.w||'tokat')});
 }
 function onLike(n,nick,pic){
   likeAcc+=n;
@@ -717,9 +720,9 @@ const $=id=>document.getElementById(id), gear=$('gear'), ap=$('ayar');
 let gearT=0;
 addEventListener('mousemove',()=>{ gear.style.opacity=1; clearTimeout(gearT); gearT=setTimeout(()=>{ if(ap.style.display!=='block') gear.style.opacity=0; },3000); });
 $('a_chars').innerHTML=ALLCHARS.map((C,i)=>`<label>${C.name}<input type="checkbox" data-k="${i}" ${CHARS.includes(C)?'checked':''}></label>`).join('');
-function fillAyar(){ $('a_hp').value=CFG.hp; $('a_takip').value=CFG.followDmg; $('a_paylas').value=CFG.shareDmg; $('a_begeni').value=CFG.likesPerFlick; $('a_anket').value=CFG.pollSec; $('a_bg').value=CFG.bg; $('a_test').checked=!!Q.get('test'); }
+function fillAyar(){ $('a_hp').value=CFG.hp; $('a_tavan').value=CFG.tavan; $('a_takip').value=CFG.followDmg; $('a_paylas').value=CFG.shareDmg; $('a_begeni').value=CFG.likesPerFlick; $('a_anket').value=CFG.pollSec; $('a_bg').value=CFG.bg; $('a_test').checked=!!Q.get('test'); }
 function ayarUrl(){
-  const p=new URLSearchParams({hp:$('a_hp').value,takip:$('a_takip').value,paylas:$('a_paylas').value,begeni:$('a_begeni').value,anket:$('a_anket').value,bg:$('a_bg').value});
+  const p=new URLSearchParams({hp:$('a_hp').value,tavan:$('a_tavan').value,takip:$('a_takip').value,paylas:$('a_paylas').value,begeni:$('a_begeni').value,anket:$('a_anket').value,bg:$('a_bg').value});
   const ks=[...document.querySelectorAll('#a_chars input:checked')].map(x=>x.dataset.k);
   if(ks.length>=2&&ks.length<ALLCHARS.length) p.set('k',ks.join(','));
   if(Q.get('ws')) p.set('ws',Q.get('ws'));

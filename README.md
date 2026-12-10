@@ -9,7 +9,7 @@ TikTok LIVE için etkileşimli yayın katmanı: izleyiciler takip, paylaşım, b
 3. Sol altta "● TikFinity bağlı" görünmeli.
 
 ## Ayarlar (adres sonuna)
-`?hp=200&takip=20&paylas=10&begeni=50&anket=30&bg=stage|green|transparent&test=1`
+`?hp=500&tavan=25&takip=20&paylas=10&begeni=50&anket=30&bg=stage|green|transparent&test=1`
 
 Test: `T` paneli açar; F takip, S paylaş, 1–4 hediye, L beğeni, P anket.
 
