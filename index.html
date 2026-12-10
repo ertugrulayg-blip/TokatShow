@@ -213,7 +213,7 @@ function impact(sl,now){
   if(CFG.seri){ if(!slapQ.length){ const i=pickNo("ah",ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i],true); } return; }
   if(CFG.promo&&promo.forceAh){ promo.forceAh=false; const i=pickNo("ah",ch.ah.length); voice(`${ch.id}/ah${i+1}.mp3`,ch.ah[i],true); return; }
   if(!t.flick){ const x=Math.random();
-    if(x<(CFG.video?0.5:0.35)) sayAh(); else if(x<(CFG.video?0.75:0.55)) sayTaunt(); }
+    if(x<(CFG.video?0.5:0.3)) sayAh(); else if(x<(CFG.video?0.75:0.75)) sayTaunt(); }
 }
 function ko(now){
   state='ko'; stateT=now; cur=null; megaT=now; shakeAmt=50;
@@ -478,7 +478,7 @@ function loop(now){
     if(CFG.video&&vid.on&&!cur&&!slapQ.length&&vid.names.length&&now-stateT>2200&&now-vid.last>1150){
       vid.last=now; const n=vid.names.shift(); addSlaps(n,n,1,null,vid.names.length?VSLAP:FINAL); }
     // kimse vurmuyorsa gıcık laf
-    if(!CFG.seri&&!cur&&!slapQ.length&&now-hitT>7000&&now>voiceEnd+4000&&now-stateT>1600) sayTaunt();
+    if(!CFG.seri&&!cur&&!slapQ.length&&now-hitT>4000&&now>voiceEnd+1500&&now-stateT>1600) sayTaunt();
   } else if(state==='ko'&&(CFG.seri?now-stateT>2400&&now>voiceEnd-350:now-stateT>3500)){ if(CFG.video){ state='end'; stateT=now; play('sfx/takip.mp3',0.7); if(CFG.promo) later(()=>play('anlatici/son.mp3',1.2),400);
     if(CFG.seri){ seri.endDur=3400; later(()=>{ const p=play('anlatici/seri_son.mp3',1.25); if(p) seri.endDur=Math.max(3400,250+p.dur*1000+700); },250); } } else if(CFG.secim==='anket') startPoll(now); else autoNext(now); }
   else if(state==='end'&&now-stateT>(CFG.promo?5500:CFG.seri?seri.endDur:4500)&&vid.on){ vid.on=false; stopRec(); }
