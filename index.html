@@ -243,7 +243,7 @@ function startPoll(now){
 // K.O. sonrası kendiliğinden sıradaki karakter: son 3 karakter tekrar gelmez (hepsi dönmeden aynısı çıkmaz)
 const charHist=[];
 let nextCh=null; // sıradaki karakter önceden seçilir (üstte küçük yazı)
-function pickNext(){ const n=CHARS.length, h=[...charHist,ch.id].slice(-Math.min(3,n-1)); const free=CHARS.filter(c=>!h.includes(c.id)); nextCh=rand(free.length?free:CHARS.filter(c=>c.id!==ch.id)); }
+function pickNext(){ const i=CHARS.findIndex(c=>c.id===ch.id); nextCh=CHARS[(i+1)%CHARS.length]; } // listedeki sırayla: hepsi döner, sonra baştan
 function autoNext(now){ const n=CHARS.length; charHist.push(ch.id); while(charHist.length>Math.min(3,n-1)) charHist.shift();
   if(!nextCh||nextCh.id===ch.id) pickNext(); setChar(nextCh); pickNext(); state='intro'; stateT=now; }
 function endPoll(now){
