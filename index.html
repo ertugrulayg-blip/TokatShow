@@ -66,7 +66,7 @@ body{display:flex;align-items:center;justify-content:center}
 const Q = new URLSearchParams(location.search);
 const CFG = {
   wsUrl: Q.get('ws') || 'ws://localhost:21213/', // TikFinity WebSocket
-  hp: +(Q.get('hp') || 500),          // K.O. için gereken puan (1 jeton = 1 puan)
+  hp: +(Q.get('hp') || 250),          // K.O. için gereken puan (1 jeton = 1 puan)
   tavan: +(Q.get('tavan') || 25),     // tek hediye en fazla canın %'si kadar vurur (1000 jeton tek seferde öldürmesin)
   followDmg: +(Q.get('takip') || 20), // takip edene tokat (puan, kişi başı 1 kez)
   shareDmg: +(Q.get('paylas') || 10), // paylaşana tokat (puan, kişi başı dakikada 1)
