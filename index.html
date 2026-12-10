@@ -198,7 +198,8 @@ function impact(sl,now){
     for(let i=floats.length-1;i>=0;i--) if(floats[i].tier) floats.splice(i,1);
     if(t.w==='mix') floats.push({txt:{tokat:'ŞLAK!',yumruk:'GÜM!',tekme:'PAT!'}[w],x:ix+dir*40,y:iy+90,col:'#fff',size:56,t0:now,dur:600,rot:dir*0.12});
     floats.push({tier:1,txt:t.name,x:ix+dir*-40,y:iy-60,col:t.color,size:t.flick?44:(t.shake>=26?96:70),t0:now,dur:900,rot:-dir*0.15});
-    if(!CFG.seri) floats.push({txt:'@'+cut(sl.nick,16),x:540,y:CFG.video?1330:720,col:'#fff',size:58,t0:now,dur:1600,pic:sl.pic,rise:160});
+    // vuranın adı karakterin göbeğinden yukarı süzülür (sırayla biraz sağa/sola kayar, üst üste binmesin)
+    nickN=(nickN+1)%3; floats.push({txt:'@'+cut(sl.nick,16),x:540+(nickN-1)*110,y:1480,col:t.flick?'#9be7ff':'#fff',size:t.flick?52:66,t0:now,dur:2300,pic:sl.pic,rise:560});
     while(floats.length>10) floats.shift();
   }
   if(t.w==='mix'&&!sl.first) floats.push({txt:{tokat:'ŞLAK!',yumruk:'GÜM!',tekme:'PAT!'}[w],x:ix+dir*40,y:iy+90,col:'#fff',size:56,t0:now,dur:600,rot:dir*0.12});
@@ -245,7 +246,7 @@ function load(f){
   if(!bufs.has(f)) bufs.set(f, fetch('ses/'+f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>ac().decodeAudioData(a)).then(b=>{ready.set(f,b);return b;}).catch(()=>null));
   return bufs.get(f);
 }
-const alog=[];
+const alog=[]; let nickN=0;
 function play(f,vol=1){
   const rate=(ALLCHARS.find(C=>f.startsWith(C.id+'/'))||{}).rate||1;
   if(RENDER){ const b=ready.get(f); if(!b) return 0; const e={b,at:performance.now(),vol,rate,stop(){ e.end=performance.now(); }}; alog.push(e); return {src:e,dur:b.duration/rate}; }
@@ -523,7 +524,7 @@ function draw(now){
   rr(90,160,900,58,29,'#000a'); const hpw=900*(1-ratio);
   if(hpw>4) rr(90,160,Math.max(58,hpw),58,29,`hsl(${120*(1-ratio)},85%,48%)`);
   txt(`DAYANIKLILIK  ${Math.max(0,Math.ceil(CFG.hp-dmg))} / ${CFG.hp}`,540,190,30,'#fff','center',0.12);
-  const slog=CFG.video?['TAKİP ET = TOKAT AT!','1000 TAKİPÇİDE CANLI: SEN VUR!','@'+CFG.hesap]:['TAKİP ET = TOKAT AT!','@'+CFG.hesap+' TAKİP ET!'];
+  const slog=CFG.video?['TAKİP ET = TOKAT AT!','1000 TAKİPÇİDE CANLI: SEN VUR!']:['TAKİP ET = TOKAT AT!','HEDİYE = YUMRUK / TEKME!'];
   const ph=Math.floor(now/3000);
   if(!CFG.video&&lastNick&&ph%3===2) txt('Son tokat: @'+cut(lastNick,18),540,252,32,'#fff','center',0.14);
   else { const sc=1+Math.sin(now/180)*0.04; c.save(); c.translate(540,252); c.scale(sc,sc); txt(slog[ph%slog.length],0,0,40,ph%2?'#fe2c55':'#25f4ee','center',0.16); c.restore(); }
