@@ -133,7 +133,7 @@ const W=1080, H=1920, cv=document.getElementById('c'), c=cv.getContext('2d');
 function fit(){const s=Math.min(innerWidth/W, innerHeight/H); cv.style.width=W*s+'px'; cv.style.height=H*s+'px';}
 addEventListener('resize',fit); fit();
 const freshFace=()=>({bL:0,bR:0,cL:0,cR:0,swL:0,swR:0,tooth:false,band:0});
-let ch=CHARS[0], dmg=0, F=freshFace(), state='intro', stateT=performance.now(), lastNick='', lastDir=1;
+let ch=CHARS.find(C=>C.id===(Q.get('ilk')||'seytan'))||CHARS[0], dmg=0, F=freshFace(), state='intro', stateT=performance.now(), lastNick='', lastDir=1;
 let conn=false, poll=null, likeAcc=0;
 const followed=new Set(), shared=new Map(), board=new Map(), streaks=new Map(), imgs=new Map(), slapQ=[], parts=[], floats=[];
 let cur=null, bubble=null, hitT=-1e9, megaT=-1e9;
