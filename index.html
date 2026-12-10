@@ -265,12 +265,19 @@ function play(f,vol=1){
   const b=ready.get(f), A=ac(); if(!b||!A) return 0;
   const s=A.createBufferSource(), g=A.createGain(); s.buffer=b; s.playbackRate.value=rate; g.gain.value=vol; s.connect(g).connect(master); s.start(); return {src:s,dur:b.duration/rate};
 }
+// dudak: sesin yüksekliğinden ağız açıklığı (30 dilim/sn)
+const envs=new Map(); let talk=null;
+function envOf(f){ if(envs.has(f)) return envs.get(f); const b=ready.get(f); if(!b) return null; const d=b.getChannelData(0), st=Math.floor(b.sampleRate/30), e=[]; let mx=1e-4;
+  for(let i=0;i<d.length;i+=st){ let a=0; for(let j=i;j<Math.min(i+st,d.length);j+=4) a+=d[j]*d[j]; a=Math.sqrt(a/(st/4)); e.push(a); if(a>mx) mx=a; }
+  const out=e.map(a=>Math.min(1,Math.max(0,(a/mx-0.12)*1.5))); envs.set(f,out); return out; }
+function mouthOpen(now){ if(!talk||now>talk.t0+talk.dur) return 0; const e=talk.env, i=Math.floor((now-talk.t0)/talk.dur*e.length); return e[Math.max(0,Math.min(e.length-1,i))]||0; }
 function voice(f,txt,force){
   const now=performance.now();
   if(!force&&now<voiceEnd) return;
   if(force&&voiceSrc){ try{voiceSrc.stop();}catch(e){} }
   const p=play(f,1.1), d=p?p.dur*1000:1800;
   voiceSrc=p?p.src:null; voiceEnd=now+d+400;
+  { const e=p&&envOf(f); talk=e?{env:e,t0:now,dur:d}:null; }
   bubble={txt,t0:now,dur:d+700};
 }
 function preloadChar(C){ for(let i=1;i<=8;i++) load(`${C.id}/t${i}.mp3`); for(let i=1;i<=3;i++) load(`${C.id}/ah${i}.mp3`); load(`${C.id}/ko.mp3`); }
@@ -414,6 +421,7 @@ function drawHead(C,f,x,y,s,o){
   // ağız
   if(ko){ ell(0,150,52,30,'#4a0d0d'); ell(14,170,24,20,'#e05a6a'); }
   else if(hit){ ell(0,152,32,42,'#4a0d0d'); }
+  else if(o.talk>0.05){ const m=o.talk; rr(-58+m*8,128,116-m*16,26+m*44,18,'#4a0d0d'); rr(-50+m*8,131,100-m*16,13,6,C.hair==='robot'?'#9ae6b4':'#fff'); if(m>0.35) ell(0,140+m*38,28-m*4,9+m*7,'#e05a6a'); }
   else { rr(-62,128,124,42,16,'#4a0d0d'); rr(-56,131,112,16,6,C.hair==='robot'?'#9ae6b4':'#fff');
     if(f.tooth){ c.fillStyle='#4a0d0d'; c.fillRect(8,131,22,16); } }
   if(C.goatee){ c.fillStyle=C.hairColor; c.beginPath(); c.moveTo(-30,182); c.lineTo(30,182); c.lineTo(0,262); c.fill(); }
@@ -500,7 +508,7 @@ function draw(now){
   let hy=860;
   if(state==='intro'){ const p=Math.min(1,(now-stateT)/900); hy=-500+1360*easeBounce(p); }
   const ratio=Math.min(1,dmg/CFG.hp);
-  drawChar(ch,F,540,hy,1.25,{tilt,headOff:offX,bodyOff:offX*0.25,ko:state==='ko',hit:now-hitT<220,now,ratio});
+  drawChar(ch,F,540,hy,1.25,{tilt,headOff:offX,bodyOff:offX*0.25,ko:state==='ko',hit:now-hitT<220,now,ratio,talk:state==='ko'?0:mouthOpen(now)});
   // baş dönmesi yıldızları
   if(state==='ko'||now-megaT<1600){ for(let i=0;i<5;i++){ const a=now/350+i*Math.PI*2/5; star(540+offX+Math.cos(a)*170,hy-300+Math.sin(a)*38,22,'#ffe14d',a); } }
   // el
