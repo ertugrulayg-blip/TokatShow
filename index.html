@@ -65,6 +65,7 @@ body{display:flex;align-items:center;justify-content:center}
 // ============ AYARLAR (adres çubuğundan da verilebilir: ?hp=300&anket=20&bg=green&test=1) ============
 const Q = new URLSearchParams(location.search);
 const CFG = {
+  sunucu: Q.get('sunucu') || '1', // 0 = anlatıcı sesi kapalı
   wsUrl: Q.get('ws') || 'ws://localhost:21213/', // TikFinity WebSocket
   hp: +(Q.get('hp') || 250),          // K.O. için gereken puan (1 jeton = 1 puan)
   tavan: +(Q.get('tavan') || 25),     // tek hediye en fazla canın %'si kadar vurur (1000 jeton tek seferde öldürmesin)
@@ -176,6 +177,7 @@ function handle(ev,d){
 }
 function addSlaps(nick,uid,coins,pic,tierOv){
   const tier=tierOv||TIERS.find(t=>coins>=t.min);
+  if(!tierOv&&tier.min>=1000) sun('kombo',800); else if(!tierOv&&tier.min>=100) sun('tekme',800);
   const dmg=CFG.video?coins:Math.min(coins,CFG.hp*CFG.tavan/100); // canlıda tek hediyenin hasarı sınırlı
   const b=board.get(uid)||{nick,coins:0,slaps:0}; b.nick=nick; b.coins+=coins; b.slaps+=tier.slaps; board.set(uid,b);
   if(slapQ.length>80){ slapQ[slapQ.length-1].coins+=dmg; return; }
@@ -196,7 +198,7 @@ function onChat(uid,nick,t){
 function impact(sl,now){
   const dir=sl.dir, side=dir===1?'L':'R', ix=540-dir*150, iy=955, t=sl.tier, w=sl.w||'tokat', kick=w==='tekme'?1.7:w==='yumruk'?1.35:t.flick?1:1.3;
   if(sl.carried) sl.coins=Math.min(sl.coins,CFG.hp*0.06);
-  dmg+=sl.coins; lastNick=sl.nick; lastDir=dir;
+  dmg+=sl.coins; lastNick=sl.nick; lastDir=dir; sunCan(dmg/CFG.hp);
   const r=Math.min(1,dmg/CFG.hp), p=Math.min(1,sl.coins/CFG.hp);
   F['c'+side]=Math.min(1,F['c'+side]+(t.flick?0.15:0.45)+p);
   F['sw'+side]=Math.min(1,F['sw'+side]+p*2.2*kick+0.01);
@@ -228,7 +230,7 @@ function ko(now){
   state='ko'; stateT=now; cur=null; megaT=now; shakeAmt=50;
   slapQ.length=0; // K.O. olunca sıradaki vuruşlar yeni karaktere devretmez
   play('sfx/ko.mp3',0.8); play('sfx/kalabalik.mp3',0.6);
-  later(()=>voice(ch.id+'/ko.mp3',ch.ko,true),700);
+  if(sunOn()){ sun('ko',0); later(()=>voice(ch.id+'/ko.mp3',ch.ko,true),1900); } else later(()=>voice(ch.id+'/ko.mp3',ch.ko,true),700);
 }
 // aynı lafı art arda söylemesin: son kullanılanlar dışından seç (ah: 3 lafı sırayla karışık, laflar: son 4 hariç)
 const said={};
@@ -245,7 +247,7 @@ const charHist=[];
 let nextCh=null; // sıradaki karakter önceden seçilir (üstte küçük yazı)
 function pickNext(){ const i=CHARS.findIndex(c=>c.id===ch.id); nextCh=CHARS[(i+1)%CHARS.length]; } // listedeki sırayla: hepsi döner, sonra baştan
 function autoNext(now){ const n=CHARS.length; charHist.push(ch.id); while(charHist.length>Math.min(3,n-1)) charHist.shift();
-  if(!nextCh||nextCh.id===ch.id) pickNext(); setChar(nextCh); pickNext(); state='intro'; stateT=now; }
+  if(!nextCh||nextCh.id===ch.id) pickNext(); setChar(nextCh); pickNext(); state='intro'; stateT=now; sun('g_'+ch.id,500); }
 function endPoll(now){
   const mx=Math.max(...poll.votes), best=poll.votes.map((v,i)=>v===mx?i:-1).filter(i=>i>=0);
   setChar(poll.opts[rand(best)]); poll=null;
@@ -254,7 +256,7 @@ function endPoll(now){
 function setChar(C){
   // anket sırasında gelen hediyeler: en fazla 6 vuruş taşınır ve her biri hafif vurur (yeni karakter anında bitmesin)
   if(slapQ.length>6) slapQ.splice(0,slapQ.length-6); slapQ.forEach(q=>{ q.carried=true; q.first=true; });
-  ch=C; dmg=0; F=freshFace(); tilt=tiltV=offX=offV=0; bubble=null; preloadChar(C); }
+  ch=C; dmg=0; sunLvl=0; F=freshFace(); tilt=tiltV=offX=offV=0; bubble=null; preloadChar(C); }
 
 // ============ SES ============
 // Tüm sesler master'a gider (video kaydı da buradan alır). Dosyalar ses/ klasöründe; yoksa sentez tokat çalar.
@@ -270,6 +272,15 @@ function load(f){
   return bufs.get(f);
 }
 const alog=[]; let nickN=0;
+// ============ SUNUCU (anlatıcı): cana göre gaz verir, karakterle üst üste konuşmaz ============
+const SUN={yari:2,az:2,son:2,ko:2,bos:3}, sunSon={}; let sunQ=null, sunEnd=0, sunLvl=0, sunBos=0;
+const sunOn=()=>!CFG.video&&CFG.sunucu!=='0';
+function sun(k,bekle=2500){ if(!sunOn()) return; let f=k; if(SUN[k]){ let i; do{ i=1+Math.floor(Math.random()*SUN[k]); }while(SUN[k]>1&&i===sunSon[k]); sunSon[k]=i; f=k+i; }
+  sunQ={f:'sunucu/'+f+'.mp3',t:performance.now(),bekle}; }
+function sunTick(now){ if(!sunQ) return; if(now<voiceEnd&&now-sunQ.t<sunQ.bekle) return;
+  const p=play(sunQ.f,1.2); sunQ=null; if(p){ sunEnd=now+p.dur*1000+250; voiceEnd=Math.max(voiceEnd,sunEnd); } }
+function sunCan(r){ if(r>=1) return; const l=r>=0.9?3:r>=0.75?2:r>=0.5?1:0; if(l>sunLvl){ sunLvl=l; sun(l===3?'son':l===2?'az':'yari',1500); } }
+{ const sl=["yari1","yari2","az1","az2","son1","son2","ko1","ko2","bos1","bos2","bos3","tekme","kombo"]; addEventListener("load",()=>{ if(!CFG.video){ sl.forEach(f=>load("sunucu/"+f+".mp3")); CHARS.forEach(C=>load("sunucu/g_"+C.id+".mp3")); } }); }
 function play(f,vol=1){
   const rate=(ALLCHARS.find(C=>f.startsWith(C.id+'/'))||{}).rate||1;
   if(RENDER){ const b=ready.get(f); if(!b) return 0; const e={b,at:performance.now(),vol,rate,stop(){ e.end=performance.now(); }}; alog.push(e); return {src:e,dur:b.duration/rate}; }
@@ -481,6 +492,7 @@ function loop(now){
   for(let i=LQ.length-1;i>=0;i--) if(now>=LQ[i].at){ const f=LQ[i].fn; LQ.splice(i,1); f(); }
   if(promo.on) promoTick(now);
   if(seri.on) seriTick(now);
+  sunTick(now);
   // sırayla tokatlar
   if(state==='fight'){
     if(!cur&&slapQ.length){ cur=slapQ.shift(); cur.t0=now; cur.dur=cur.tier.flick?230:Math.max(140,380-slapQ.length*20); cur.hit=false; }
@@ -489,12 +501,12 @@ function loop(now){
     if(CFG.video&&vid.on&&!cur&&!slapQ.length&&vid.names.length&&now-stateT>2200&&now-vid.last>1150){
       vid.last=now; const n=vid.names.shift(); addSlaps(n,n,1,null,vid.names.length?VSLAP:FINAL); }
     // kimse vurmuyorsa gıcık laf
-    if(!CFG.seri&&!cur&&!slapQ.length&&now-hitT>4000&&now>voiceEnd+1500&&now-stateT>1600) sayTaunt();
-  } else if(state==='ko'&&(CFG.seri?now-stateT>2400&&now>voiceEnd-350:now-stateT>3500)){ if(CFG.video){ state='end'; stateT=now; play('sfx/takip.mp3',0.7); if(CFG.promo) later(()=>play('anlatici/son.mp3',1.2),400);
+    if(!CFG.seri&&!cur&&!slapQ.length&&now-hitT>4000&&now>voiceEnd+1500&&now-stateT>1600){ if(now-hitT>20000&&now-sunBos>30000&&now-stateT>20000){ sunBos=now; sun('bos',0); } else sayTaunt(); }
+  } else if(state==='ko'&&(CFG.seri?now-stateT>2400&&now>voiceEnd-350:now-stateT>3500&&(CFG.video||now>voiceEnd-200||now-stateT>7000))){ if(CFG.video){ state='end'; stateT=now; play('sfx/takip.mp3',0.7); if(CFG.promo) later(()=>play('anlatici/son.mp3',1.2),400);
     if(CFG.seri){ seri.endDur=3400; later(()=>{ const p=play('anlatici/seri_son.mp3',1.25); if(p) seri.endDur=Math.max(3400,250+p.dur*1000+700); },250); } } else if(CFG.secim==='anket') startPoll(now); else autoNext(now); }
   else if(state==='end'&&now-stateT>(CFG.promo?5500:CFG.seri?seri.endDur:4500)&&vid.on){ vid.on=false; stopRec(); }
   else if(state==='poll'&&now>poll.end) endPoll(now);
-  else if(state==='intro'&&now-stateT>(CFG.promo?900:1500)){ state='fight'; stateT=now; sayTaunt(true); }
+  else if(state==='intro'&&now-stateT>(CFG.promo?900:1500)){ state='fight'; stateT=now; sayTaunt(now>sunEnd); }
   // fizik
   if(state==='ko'){ tilt+=(lastDir*0.55-tilt)*Math.min(1,dt*5); tiltV=0; }
   else { tiltV+=(-tilt*90-tiltV*9)*dt; tilt+=tiltV*dt; }
