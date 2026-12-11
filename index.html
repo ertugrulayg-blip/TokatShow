@@ -222,7 +222,7 @@ function handle(ev,d){
 }
 function addSlaps(nick,uid,coins,pic,tierOv){
   const tier=tierOv||TIERS.find(t=>coins>=t.min);
-  { const n=nickTemiz(nick); if(n&&tier!==FLICK) isimOku((tier===FOLLOW?'Takip tokadı: ':tier.w==='tekme'?'Uçan tekme: ':tier.w==='yumruk'?'Yumruk: ':tier.w==='mix'?'Nükleer kombo: ':'Tokat: ')+n+'!'); }
+  { const n=nickTemiz(nick); if(n&&tier!==FLICK) isimOku(n+'!',true); }
   if(!tierOv&&tier.min>=1000) sun('kombo',800); else if(!tierOv&&tier.min>=100) sun('tekme',800);
   const dmg=CFG.video?coins:Math.min(coins,CFG.hp*CFG.tavan/100); // canlıda tek hediyenin hasarı sınırlı
   const b=board.get(uid)||{nick,coins:0,slaps:0}; b.nick=nick; b.coins+=coins; b.slaps+=tier.slaps; board.set(uid,b);
@@ -333,7 +333,8 @@ function ttsSesSec(){ if(!TTS) return; const v=TTS.getVoices().filter(x=>/^tr/i.
 function kalipCal(f){ voiceEnd=Math.max(voiceEnd,performance.now()+1200); load(f).then(()=>{ const p=play(f,1.2); if(p) voiceEnd=Math.max(voiceEnd,performance.now()+p.dur*1000+250); }); }
 if(TTS){ ttsSesSec(); TTS.onvoiceschanged=ttsSesSec; }
 function nickTemiz(n){ n=String(n||"").replace(/[_.\-]+/g," ").replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim(); n=n.replace(/\d{4,}/g,"").replace(/\s+/g," ").trim(); if(n.length>18) n=n.slice(0,18).trim(); return /\p{L}/u.test(n)?n:""; }
-function isimOku(metin){ if(!TTS||CFG.video||CFG.isim==='0') return; ttsQ.push(metin); if(ttsQ.length>2) ttsQ.shift(); }
+let sonIsim='', sonIsimT=-1e9;
+function isimOku(metin,tekrarYok){ if(!TTS||CFG.video||CFG.isim==='0') return; if(tekrarYok){ const t=performance.now(); if(ttsQ.includes(metin)||(metin===sonIsim&&t-sonIsimT<8000)) return; sonIsim=metin; sonIsimT=t; } ttsQ.push(metin); if(ttsQ.length>2) ttsQ.shift(); }
 function ttsTick(now){ if(ttsBusy||!ttsQ.length||now<voiceEnd-300) return; let it=ttsQ.shift(); if(typeof it==='string') it={t:it};
   if(!it.t||!TTS){ if(it.f) kalipCal(it.f); return; }
   const u=new SpeechSynthesisUtterance(it.t); u.lang="tr-TR"; const sv=it.g&&ttsG[it.g]||ttsSes; if(sv) u.voice=sv; u.rate=1.1; u.pitch=it.g==='erkek'?0.9:1.05; u.volume=1;
