@@ -39,10 +39,11 @@ input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #
 </div>
 
 <h2>SESLİ OKUT</h2>
-<div class="satir"><input id="nick" placeholder="İsim (örn: atrb)"></div>
+<div class="satir"><input id="nick" placeholder="İsim (boş bırakabilirsin)"><button id="bx" onclick="$('nick').value=''">✕</button></div>
+<div class="g" id="cins" style="margin-bottom:8px"></div>
 <div class="g" id="kalip"></div>
 <div class="satir" style="margin-top:8px"><input id="serbest" placeholder="Ne yazarsan onu okur…"><button class="mor" onclick="soyle(val('serbest'),'serbest')">🔊</button></div>
-<div class="not">Tarayıcının Türkçe sesiyle, karakter konuşmasını bitirince okunur.</div>
+<div class="not">İsim tarayıcının ücretsiz sesiyle, sözler kayıtlı sunucu sesiyle okunur. Karakter konuşmasını bitirince sırayla çalar.</div>
 
 <h2>SESLER</h2>
 <div class="g" id="sesler"></div>
@@ -63,13 +64,15 @@ const Q=new URLSearchParams(location.search);
 let KOD=(Q.get('kod')||localStorage.getItem('tk_kod')||'').replace(/[^\w-]/g,'');
 const $=id=>document.getElementById(id), val=id=>$(id).value.trim();
 let D=null, sonD=0;
-const KALIP=[['👋 Hoş geldin','{n}, hoş geldin!'],['🙏 Teşekkürler','Teşekkürler {n}!'],['🔥 Efsane','{n} efsanesin!'],['👊 Hadi vur','{n}, hadi bir tokat da sen at!'],['👑 Kral','{n} kral çıktı!'],['🫡 Takip','{n}, takip için sağ ol!']];
+const KALIP=[['👋 Hoş geldin','hosgeldin'],['🙏 Teşekkürler','tesekkur'],['🔥 Efsane','efsane'],['👊 Hadi vur','hadivur'],['👑 Kral','kral'],['🫡 Takip','takip']];
+const CINS=[['🎲 Karışık','rast'],['👨 Erkek','erkek'],['👩 Kadın','kadin']]; let cins=localStorage.getItem('tk_cins')||'rast';
+function cinsCiz(){ $('cins').innerHTML=CINS.map(([l,v])=>`<button class="${v===cins?'yesil':''}" onclick="cins='${v}';localStorage.setItem('tk_cins',cins);cinsCiz()">${l}</button>`).join(''); }
 const SESLER=[['👏 Alkış','sfx/kalabalik.mp3'],['🔔 K.O. zili','sfx/ko.mp3'],['✋ Şlak','sfx/tokat2.mp3'],['🥊 Yumruk','sfx/yumruk1.mp3'],['🦶 Tekme','sfx/tekme.mp3'],['💥 Mega','sfx/mega.mp3'],['✨ Ding','sfx/takip.mp3']];
 const SUNS=[['🎤 Gaz ver','yari'],['🎤 Az kaldı','az'],['🎤 Son vuruş','son'],['🎤 Kimse yok mu','bos']];
 function kodKaydet(){ KOD=val('kodIn').replace(/[^\w-]/g,''); if(!KOD) return; localStorage.setItem('tk_kod',KOD); basla(); }
 function cmd(o){ o.k='cmd'; fetch('https://ntfy.sh/tokatsov-'+KOD,{method:'POST',body:JSON.stringify(o)}).catch(()=>{$('bag').textContent='⚠️ Gönderilemedi (internet?)';}); }
-function soyle(t,from){ if(!t) return; cmd({c:'soyle',t}); if(from) $(from).value=''; }
-function kalipOku(sablon){ const n=val('nick'); if(!n){ $('nick').focus(); $('nick').placeholder='Önce isim yaz!'; return; } soyle(sablon.replace('{n}',n)); }
+function soyle(t,from){ if(!t) return; cmd({c:'soyle',t,g:cins}); if(from) $(from).value=''; }
+function kalipOku(k){ cmd({c:'kalip',s:k,n:val('nick'),g:cins}); }
 function ciz(){
   if(!D) return;
   const ad=id=>(D.list.find(x=>x.id===id)||{}).name||'–';
@@ -93,7 +96,7 @@ function baglan(){
 }
 function basla(){
   $('kodu').style.display='none'; $('ana').style.display='block';
-  $('kalip').innerHTML=KALIP.map(([l,s],i)=>`<button class="mor" onclick="kalipOku(KALIP[${i}][1])">${l}</button>`).join('');
+  cinsCiz(); $('kalip').innerHTML=KALIP.map(([l,k])=>`<button class="mor" onclick="kalipOku('${k}')">${l}</button>`).join('');
   $('sesler').innerHTML=SESLER.map(([l,f])=>`<button onclick="cmd({c:'ses',f:'${f}'})">${l}</button>`).join('')
     + SUNS.map(([l,v])=>`<button class="mavi" onclick="cmd({c:'sun',v:'${v}'})">${l}</button>`).join('')
     + `<button class="kirmizi" onclick="cmd({c:'laf'})">😈 Karakter laf atsın</button><button class="kirmizi" onclick="cmd({c:'ah'})">😵 Karakter ah desin</button>`;

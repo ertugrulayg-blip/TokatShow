@@ -182,7 +182,9 @@ function kumKomut(o){ const now=performance.now(), C=CHARS.find(x=>x.id===o.id),
   else if(o.c==='sun'&&SUN[o.v]) sun(o.v,0);
   else if(o.c==='laf'&&oyunda) sayTaunt(true);
   else if(o.c==='ah'&&oyunda) sayAh();
-  else if(o.c==='soyle'&&o.t&&TTS){ ttsQ.push(String(o.t).slice(0,140)); if(ttsQ.length>3) ttsQ.shift(); return; }
+  else if(o.c==='soyle'&&o.t&&TTS){ ttsQ.push({t:String(o.t).slice(0,140),g:o.g==='erkek'||o.g==='kadin'?o.g:null}); if(ttsQ.length>4) ttsQ.shift(); return; }
+  else if(o.c==='kalip'&&KALIP.includes(o.s)){ const g=o.g==='erkek'||o.g==='kadin'?o.g:(Math.random()<0.5?'erkek':'kadin'), n=nickTemiz(o.n||'');
+    ttsQ.push({t:n?n+'!':'',g,f:'kalip/'+g+'_'+o.s+'.mp3'}); if(ttsQ.length>4) ttsQ.shift(); return; }
   else if(o.c==='isim'){ CFG.isim=CFG.isim==='0'?'1':'0'; if(CFG.isim==='0'){ ttsQ.length=0; if(TTS) TTS.cancel(); } }
   kumDurum(); }
 function handle(ev,d){
@@ -306,17 +308,22 @@ const sunOn=()=>!CFG.video&&CFG.sunucu!=='0';
 function sun(k,bekle=2500){ if(!sunOn()) return; let f=k; if(SUN[k]){ let i; do{ i=1+Math.floor(Math.random()*SUN[k]); }while(SUN[k]>1&&i===sunSon[k]); sunSon[k]=i; f=k+i; }
   sunQ={f:'sunucu/'+f+'.mp3',t:performance.now(),bekle}; }
 // ============ NICK OKUMA (tarayıcının konuşma sesi; bilgisayar sesi yayına gidiyorsa duyulur) ============
-const TTS=window.speechSynthesis; let ttsQ=[], ttsBusy=false, ttsSes=null;
-function ttsSesSec(){ if(!TTS) return; const v=TTS.getVoices().filter(x=>/^tr/i.test(x.lang)); ttsSes=v.find(x=>/natural|online/i.test(x.name))||v[0]||null; }
+const TTS=window.speechSynthesis; let ttsQ=[], ttsBusy=false, ttsSes=null, ttsG={};
+const KALIP=['hosgeldin','tesekkur','efsane','hadivur','kral','takip']; // ses/kalip/<erkek|kadin>_<söz>.mp3 (kumandadan)
+function ttsSesSec(){ if(!TTS) return; const v=TTS.getVoices().filter(x=>/^tr/i.test(x.lang)), iyi=x=>/natural|online/i.test(x.name), er=x=>/ahmet|tolga|male\b/i.test(x.name)&&!/female/i.test(x.name);
+  ttsSes=v.find(iyi)||v[0]||null; const E=v.filter(er), K=v.filter(x=>!er(x)); ttsG={erkek:E.find(iyi)||E[0]||ttsSes, kadin:K.find(iyi)||K[0]||ttsSes}; }
+function kalipCal(f){ voiceEnd=Math.max(voiceEnd,performance.now()+1200); load(f).then(()=>{ const p=play(f,1.2); if(p) voiceEnd=Math.max(voiceEnd,performance.now()+p.dur*1000+250); }); }
 if(TTS){ ttsSesSec(); TTS.onvoiceschanged=ttsSesSec; }
 function nickTemiz(n){ n=String(n||"").replace(/[_.\-]+/g," ").replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim(); n=n.replace(/\d{4,}/g,"").replace(/\s+/g," ").trim(); if(n.length>18) n=n.slice(0,18).trim(); return /\p{L}/u.test(n)?n:""; }
 function isimOku(metin){ if(!TTS||CFG.video||CFG.isim==='0') return; ttsQ.push(metin); if(ttsQ.length>2) ttsQ.shift(); }
-function ttsTick(now){ if(!TTS||ttsBusy||!ttsQ.length||now<voiceEnd-300) return; const u=new SpeechSynthesisUtterance(ttsQ.shift()); u.lang="tr-TR"; if(ttsSes) u.voice=ttsSes; u.rate=1.1; u.pitch=1.05; u.volume=1;
-  ttsBusy=true; const bit=()=>{ ttsBusy=false; voiceEnd=Math.max(voiceEnd,performance.now()+200); }; u.onend=bit; u.onerror=bit; setTimeout(()=>{ if(ttsBusy) bit(); },6000); TTS.speak(u); }
+function ttsTick(now){ if(ttsBusy||!ttsQ.length||now<voiceEnd-300) return; let it=ttsQ.shift(); if(typeof it==='string') it={t:it};
+  if(!it.t||!TTS){ if(it.f) kalipCal(it.f); return; }
+  const u=new SpeechSynthesisUtterance(it.t); u.lang="tr-TR"; const sv=it.g&&ttsG[it.g]||ttsSes; if(sv) u.voice=sv; u.rate=1.1; u.pitch=it.g==='erkek'?0.9:1.05; u.volume=1;
+  ttsBusy=true; let bitti=false; const bit=()=>{ if(bitti) return; bitti=true; ttsBusy=false; voiceEnd=Math.max(voiceEnd,performance.now()+200); if(it.f) kalipCal(it.f); }; u.onend=bit; u.onerror=bit; setTimeout(()=>{ if(ttsBusy) bit(); },6000); TTS.speak(u); }
 function sunTick(now){ ttsTick(now); if(ttsBusy) voiceEnd=Math.max(voiceEnd,now+150); if(!sunQ) return; if(now<voiceEnd&&now-sunQ.t<sunQ.bekle) return;
   const p=play(sunQ.f,1.2); sunQ=null; if(p){ sunEnd=now+p.dur*1000+250; voiceEnd=Math.max(voiceEnd,sunEnd); } }
 function sunCan(r){ if(r>=1) return; const l=r>=0.9?3:r>=0.75?2:r>=0.5?1:0; if(l>sunLvl){ sunLvl=l; sun(l===3?'son':l===2?'az':'yari',1500); } }
-{ const sl=["yari1","yari2","az1","az2","son1","son2","ko1","ko2","bos1","bos2","bos3","tekme","kombo"]; addEventListener("load",()=>{ if(!CFG.video){ sl.forEach(f=>load("sunucu/"+f+".mp3")); CHARS.forEach(C=>load("sunucu/g_"+C.id+".mp3")); } }); }
+{ const sl=["yari1","yari2","az1","az2","son1","son2","ko1","ko2","bos1","bos2","bos3","tekme","kombo"]; addEventListener("load",()=>{ if(!CFG.video){ sl.forEach(f=>load("sunucu/"+f+".mp3")); CHARS.forEach(C=>load("sunucu/g_"+C.id+".mp3")); if(KUM) KALIP.forEach(k=>{ load("kalip/erkek_"+k+".mp3"); load("kalip/kadin_"+k+".mp3"); }); } }); }
 function play(f,vol=1){
   const rate=(ALLCHARS.find(C=>f.startsWith(C.id+'/'))||{}).rate||1;
   if(RENDER){ const b=ready.get(f); if(!b) return 0; const e={b,at:performance.now(),vol,rate,stop(){ e.end=performance.now(); }}; alog.push(e); return {src:e,dur:b.duration/rate}; }
