@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>Tokat Şov Kumanda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#14141c;color:#fff;font:16px/1.3 system-ui,Segoe UI,Roboto,sans-serif;padding:12px 12px 40px}
+h2{font-size:15px;color:#ffe14d;margin:22px 0 8px;letter-spacing:.5px}
+#bar{position:sticky;top:0;background:#14141cf0;padding:8px 0 10px;z-index:2;border-bottom:1px solid #2a2a36}
+#bag{font-size:13px;color:#aaa}
+#ust{font-size:20px;font-weight:800;margin-top:4px}
+#ust small{font-size:14px;color:#aaa;font-weight:600}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 10px;color:#fff;background:#2e2e3e;cursor:pointer}
+button:active{transform:scale(.96);filter:brightness(1.3)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.kar{display:flex;align-items:center;gap:6px;background:#1e1e2a;border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:6px}
+.kar b{flex:1;font-size:15px}
+.kar.aktif{outline:2px solid #ffe14d}.kar.cik b{color:#666;text-decoration:line-through}
+.kar button{padding:9px 10px;font-size:13px}
+.kirmizi{background:#c8202c}.mavi{background:#2860c8}.yesil{background:#21884a}.mor{background:#7a3ac8}
+.k{font-size:11px;color:#ffe14d;margin-left:4px}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #3a3a4a;background:#0e0e14;color:#fff}
+.satir{display:flex;gap:8px;margin-bottom:8px}.satir input{flex:1}
+#kodu{display:none;margin-top:30px}
+.not{font-size:12px;color:#888;margin-top:6px}
+</style></head><body>
+<div id="kodu"><h2>KUMANDA KODU</h2><input id="kodIn" placeholder="Yayın linkindeki kumanda kodu"><br><br><button class="mavi" onclick="kodKaydet()">Bağlan</button></div>
+<div id="ana" style="display:none">
+<div id="bar"><div id="bag">Bağlanıyor…</div><div id="ust">–</div></div>
+
+<h2>CAN</h2>
+<div class="g">
+  <button class="yesil" onclick="cmd({c:'doldur'})">❤️ Canı doldur</button>
+  <button class="kirmizi" onclick="cmd({c:'ko'})">💥 K.O. yap</button>
+  <button onclick="cmd({c:'hp',v:100})">Can 100</button>
+  <button onclick="cmd({c:'hp',v:250})">Can 250</button>
+  <button onclick="cmd({c:'hp',v:500})">Can 500</button>
+</div>
+
+<h2>SESLİ OKUT</h2>
+<div class="satir"><input id="nick" placeholder="İsim (örn: atrb)"></div>
+<div class="g" id="kalip"></div>
+<div class="satir" style="margin-top:8px"><input id="serbest" placeholder="Ne yazarsan onu okur…"><button class="mor" onclick="soyle(val('serbest'),'serbest')">🔊</button></div>
+<div class="not">Tarayıcının Türkçe sesiyle, karakter konuşmasını bitirince okunur.</div>
+
+<h2>SESLER</h2>
+<div class="g" id="sesler"></div>
+
+<h2>KARAKTERLER</h2>
+<div class="not" style="margin:-4px 0 8px">Şimdi = hemen gelir · Sıradaki = K.O. sonrası o gelir · Çıkar = bu yayında hiç gelmez</div>
+<div id="kar"></div>
+
+<h2>AYARLAR</h2>
+<div class="g">
+  <button id="bSun" onclick="cmd({c:'sunucu'})">Sunucu</button>
+  <button id="bIsim" onclick="cmd({c:'isim'})">Nick okuma</button>
+  <button onclick="cmd({c:'ping'})">🔄 Yenile</button>
+</div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search);
+let KOD=(Q.get('kod')||localStorage.getItem('tk_kod')||'').replace(/[^\w-]/g,'');
+const $=id=>document.getElementById(id), val=id=>$(id).value.trim();
+let D=null, sonD=0;
+const KALIP=[['👋 Hoş geldin','{n}, hoş geldin!'],['🙏 Teşekkürler','Teşekkürler {n}!'],['🔥 Efsane','{n} efsanesin!'],['👊 Hadi vur','{n}, hadi bir tokat da sen at!'],['👑 Kral','{n} kral çıktı!'],['🫡 Takip','{n}, takip için sağ ol!']];
+const SESLER=[['👏 Alkış','sfx/kalabalik.mp3'],['🔔 K.O. zili','sfx/ko.mp3'],['✋ Şlak','sfx/tokat2.mp3'],['🥊 Yumruk','sfx/yumruk1.mp3'],['🦶 Tekme','sfx/tekme.mp3'],['💥 Mega','sfx/mega.mp3'],['✨ Ding','sfx/takip.mp3']];
+const SUNS=[['🎤 Gaz ver','yari'],['🎤 Az kaldı','az'],['🎤 Son vuruş','son'],['🎤 Kimse yok mu','bos']];
+function kodKaydet(){ KOD=val('kodIn').replace(/[^\w-]/g,''); if(!KOD) return; localStorage.setItem('tk_kod',KOD); basla(); }
+function cmd(o){ o.k='cmd'; fetch('https://ntfy.sh/tokatsov-'+KOD,{method:'POST',body:JSON.stringify(o)}).catch(()=>{$('bag').textContent='⚠️ Gönderilemedi (internet?)';}); }
+function soyle(t,from){ if(!t) return; cmd({c:'soyle',t}); if(from) $(from).value=''; }
+function kalipOku(sablon){ const n=val('nick'); if(!n){ $('nick').focus(); $('nick').placeholder='Önce isim yaz!'; return; } soyle(sablon.replace('{n}',n)); }
+function ciz(){
+  if(!D) return;
+  const ad=id=>(D.list.find(x=>x.id===id)||{}).name||'–';
+  $('ust').innerHTML=`${ad(D.ch)} <small>· can ${D.can}/${D.hp}${D.anket?'':' · sıradaki: '+ad(D.next)}</small>`;
+  $('bSun').textContent='🎤 Sunucu: '+(D.sunucu?'AÇIK':'KAPALI'); $('bSun').className=D.sunucu?'yesil':'';
+  $('bIsim').textContent='🗣 Nick okuma: '+(D.isim?'AÇIK':'KAPALI'); $('bIsim').className=D.isim?'yesil':'';
+  $('kar').innerHTML=D.list.map(C=>{ const cik=D.out.includes(C.id);
+    return `<div class="kar${C.id===D.ch?' aktif':''}${cik?' cik':''}"><b>${C.name}${C.id===D.ch?'<span class=k>ŞU AN</span>':C.id===D.next&&!D.anket?'<span class=k>SIRADA</span>':''}</b>
+      <button class="mavi" onclick="cmd({c:'simdi',id:'${C.id}'})">Şimdi</button>
+      ${D.anket?'':`<button onclick="cmd({c:'sira',id:'${C.id}'})">Sıradaki</button>`}
+      <button class="${cik?'yesil':'kirmizi'}" onclick="cmd({c:'cikar',id:'${C.id}'})">${cik?'Ekle':'Çıkar'}</button></div>`; }).join('');
+}
+function bagDurum(){ const yas=Date.now()-sonD;
+  $('bag').textContent = !sonD ? '⏳ Yayın sayfası bekleniyor… (LIVE Studio açık mı, kod doğru mu?)' : yas<120000 ? '🟢 Yayın sayfasına bağlı'+(D&&!D.tf?' · ⚠️ TikFinity bağlı değil':'') : '🟡 Bir süredir ses yok — 🔄 Yenile'; }
+function baglan(){
+  const ws=new WebSocket('wss://ntfy.sh/tokatsov-'+KOD+'/ws');
+  ws.onopen=()=>{ cmd({c:'ping'}); bagDurum(); };
+  ws.onclose=()=>{ $('bag').textContent='🔌 Bağlantı koptu, yeniden deneniyor…'; setTimeout(baglan,3000); };
+  ws.onmessage=e=>{ let o; try{ const m=JSON.parse(e.data); if(m.event!=='message') return; o=JSON.parse(m.message); }catch(_){ return; }
+    if(o.k==='d'){ D=o; sonD=Date.now(); ciz(); bagDurum(); } };
+}
+function basla(){
+  $('kodu').style.display='none'; $('ana').style.display='block';
+  $('kalip').innerHTML=KALIP.map(([l,s],i)=>`<button class="mor" onclick="kalipOku(KALIP[${i}][1])">${l}</button>`).join('');
+  $('sesler').innerHTML=SESLER.map(([l,f])=>`<button onclick="cmd({c:'ses',f:'${f}'})">${l}</button>`).join('')
+    + SUNS.map(([l,v])=>`<button class="mavi" onclick="cmd({c:'sun',v:'${v}'})">${l}</button>`).join('')
+    + `<button class="kirmizi" onclick="cmd({c:'laf'})">😈 Karakter laf atsın</button><button class="kirmizi" onclick="cmd({c:'ah'})">😵 Karakter ah desin</button>`;
+  $('serbest').onkeydown=e=>{ if(e.key==='Enter') soyle(val('serbest'),'serbest'); };
+  setInterval(bagDurum,5000); baglan();
+}
+if(KOD){ localStorage.setItem('tk_kod',KOD); basla(); } else $('kodu').style.display='block';
+</script>
+</body></html>

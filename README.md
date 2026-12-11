@@ -11,6 +11,8 @@ TikTok LIVE için etkileşimli yayın katmanı: izleyiciler takip, paylaşım, b
 ## Ayarlar (adres sonuna)
 `?hp=100&tavan=25&takip=20&paylas=10&begeni=50&secim=oto|anket&anket=30&bg=stage|green|transparent&test=1`
 
+**Telefon kumandası:** yayın linkine `&kumanda=GIZLIKOD` ekle, telefonda `kumanda.html?kod=GIZLIKOD` aç (komutlar ntfy.sh üzerinden gider; kodu kimseyle paylaşma). Karakter değiştir/sıraya al/çıkar, can, efekt sesleri, yazılanı sesli okutma.
+
 Test: `T` paneli açar; F takip, S paylaş, 1–4 hediye, L beğeni, P anket.
 
 ## Video modu (takipçi videosu)
