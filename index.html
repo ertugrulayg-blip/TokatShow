@@ -65,6 +65,7 @@ body{display:flex;align-items:center;justify-content:center}
 // ============ AYARLAR (adres çubuğundan da verilebilir: ?hp=300&anket=20&bg=green&test=1) ============
 const Q = new URLSearchParams(location.search);
 const CFG = {
+  isim: Q.get('isim') || '1',     // 0 = vuranın nickini sesli okuma kapalı
   sunucu: Q.get('sunucu') || '1', // 0 = anlatıcı sesi kapalı
   wsUrl: Q.get('ws') || 'ws://localhost:21213/', // TikFinity WebSocket
   hp: +(Q.get('hp') || 250),          // K.O. için gereken puan (1 jeton = 1 puan)
@@ -177,6 +178,7 @@ function handle(ev,d){
 }
 function addSlaps(nick,uid,coins,pic,tierOv){
   const tier=tierOv||TIERS.find(t=>coins>=t.min);
+  { const n=nickTemiz(nick); if(n&&tier!==FLICK) isimOku((tier===FOLLOW?'Takip tokadı: ':tier.w==='tekme'?'Uçan tekme: ':tier.w==='yumruk'?'Yumruk: ':tier.w==='mix'?'Nükleer kombo: ':'Tokat: ')+n+'!'); }
   if(!tierOv&&tier.min>=1000) sun('kombo',800); else if(!tierOv&&tier.min>=100) sun('tekme',800);
   const dmg=CFG.video?coins:Math.min(coins,CFG.hp*CFG.tavan/100); // canlıda tek hediyenin hasarı sınırlı
   const b=board.get(uid)||{nick,coins:0,slaps:0}; b.nick=nick; b.coins+=coins; b.slaps+=tier.slaps; board.set(uid,b);
@@ -230,7 +232,8 @@ function ko(now){
   state='ko'; stateT=now; cur=null; megaT=now; shakeAmt=50;
   slapQ.length=0; // K.O. olunca sıradaki vuruşlar yeni karaktere devretmez
   play('sfx/ko.mp3',0.8); play('sfx/kalabalik.mp3',0.6);
-  if(sunOn()){ sun('ko',0); later(()=>voice(ch.id+'/ko.mp3',ch.ko,true),1900); } else later(()=>voice(ch.id+'/ko.mp3',ch.ko,true),700);
+  { const n=nickTemiz(lastNick); if(n) later(()=>isimOku('K.O. yapan: '+n+'!'),400); }
+  if(sunOn()){ sun('ko',0); const koSoz=()=>{ if(ttsBusy) later(koSoz,300); else voice(ch.id+'/ko.mp3',ch.ko,true); }; later(koSoz,1900); } else later(()=>voice(ch.id+'/ko.mp3',ch.ko,true),700);
 }
 // aynı lafı art arda söylemesin: son kullanılanlar dışından seç (ah: 3 lafı sırayla karışık, laflar: son 4 hariç)
 const said={};
@@ -277,7 +280,15 @@ const SUN={yari:2,az:2,son:2,ko:2,bos:3}, sunSon={}; let sunQ=null, sunEnd=0, su
 const sunOn=()=>!CFG.video&&CFG.sunucu!=='0';
 function sun(k,bekle=2500){ if(!sunOn()) return; let f=k; if(SUN[k]){ let i; do{ i=1+Math.floor(Math.random()*SUN[k]); }while(SUN[k]>1&&i===sunSon[k]); sunSon[k]=i; f=k+i; }
   sunQ={f:'sunucu/'+f+'.mp3',t:performance.now(),bekle}; }
-function sunTick(now){ if(!sunQ) return; if(now<voiceEnd&&now-sunQ.t<sunQ.bekle) return;
+// ============ NICK OKUMA (tarayıcının konuşma sesi; bilgisayar sesi yayına gidiyorsa duyulur) ============
+const TTS=window.speechSynthesis; let ttsQ=[], ttsBusy=false, ttsSes=null;
+function ttsSesSec(){ if(!TTS) return; const v=TTS.getVoices().filter(x=>/^tr/i.test(x.lang)); ttsSes=v.find(x=>/natural|online/i.test(x.name))||v[0]||null; }
+if(TTS){ ttsSesSec(); TTS.onvoiceschanged=ttsSesSec; }
+function nickTemiz(n){ n=String(n||"").replace(/[_.\-]+/g," ").replace(/[^\p{L}\p{N} ]/gu,"").replace(/\s+/g," ").trim(); n=n.replace(/\d{4,}/g,"").replace(/\s+/g," ").trim(); if(n.length>18) n=n.slice(0,18).trim(); return /\p{L}/u.test(n)?n:""; }
+function isimOku(metin){ if(!TTS||CFG.video||CFG.isim==='0') return; ttsQ.push(metin); if(ttsQ.length>2) ttsQ.shift(); }
+function ttsTick(now){ if(!TTS||ttsBusy||!ttsQ.length||now<voiceEnd-300) return; const u=new SpeechSynthesisUtterance(ttsQ.shift()); u.lang="tr-TR"; if(ttsSes) u.voice=ttsSes; u.rate=1.1; u.pitch=1.05; u.volume=1;
+  ttsBusy=true; const bit=()=>{ ttsBusy=false; voiceEnd=Math.max(voiceEnd,performance.now()+200); }; u.onend=bit; u.onerror=bit; setTimeout(()=>{ if(ttsBusy) bit(); },6000); TTS.speak(u); }
+function sunTick(now){ ttsTick(now); if(ttsBusy) voiceEnd=Math.max(voiceEnd,now+150); if(!sunQ) return; if(now<voiceEnd&&now-sunQ.t<sunQ.bekle) return;
   const p=play(sunQ.f,1.2); sunQ=null; if(p){ sunEnd=now+p.dur*1000+250; voiceEnd=Math.max(voiceEnd,sunEnd); } }
 function sunCan(r){ if(r>=1) return; const l=r>=0.9?3:r>=0.75?2:r>=0.5?1:0; if(l>sunLvl){ sunLvl=l; sun(l===3?'son':l===2?'az':'yari',1500); } }
 { const sl=["yari1","yari2","az1","az2","son1","son2","ko1","ko2","bos1","bos2","bos3","tekme","kombo"]; addEventListener("load",()=>{ if(!CFG.video){ sl.forEach(f=>load("sunucu/"+f+".mp3")); CHARS.forEach(C=>load("sunucu/g_"+C.id+".mp3")); } }); }
