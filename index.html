@@ -65,6 +65,7 @@ body{display:flex;align-items:center;justify-content:center}
 // ============ AYARLAR (adres çubuğundan da verilebilir: ?hp=300&anket=20&bg=green&test=1) ============
 const Q = new URLSearchParams(location.search);
 const CFG = {
+  fps: +(Q.get('fps') || 30),       // saniyedeki kare (30 = laptop daha az yorulur; yayın da zaten 30)
   isim: Q.get('isim') || '1',     // 0 = vuranın nickini sesli okuma kapalı
   sunucu: Q.get('sunucu') || '1', // 0 = anlatıcı sesi kapalı
   wsUrl: Q.get('ws') || 'ws://localhost:21213/', // TikFinity WebSocket
@@ -565,7 +566,9 @@ function drawHand(x,y,dir,s,nick,pic,w){
 
 // ============ ANA DÖNGÜ ============
 let last=performance.now();
+let sonKare=-1e9;
 function loop(now){
+  if(!RENDER&&!CFG.video&&now-sonKare<1000/CFG.fps-3){ requestAnimationFrame(loop); return; } sonKare=now;
   const dt=Math.min(0.05,(now-last)/1000); last=now;
   for(let i=LQ.length-1;i>=0;i--) if(now>=LQ[i].at){ const f=LQ[i].fn; LQ.splice(i,1); f(); }
   if(promo.on) promoTick(now);
