@@ -134,6 +134,24 @@ const CHARS = [
  {id:'matkapci', rate:0.9, name:'MATKAPÇI KOMŞU', skin:'#efc29a', hair:'bald', hairColor:'#4a3a2a', brow:'#4a3a2a', shirt:'#4f6b3a', mustache:true,
   lines:['Pazar sabahı yedi, matkap zamanı!','Sadece bir delik açacağım, bir saat sürer!','Duvarı yıkıyorum, salon genişleyecek!','Gece yarısı mobilya sürüklemek en güzeli!','Tadilat üç ay sürecek komşu!','Çekiç sesine alışırsın zamanla!','Bir delik daha, bir delik daha!','Öğle uykusu mu? Ben de matkap!'],
   ah:['Ay! Matkabım!','Oha! Duvara vur, bana değil!','Ahh! Kulağım!'], ko:'Tamam komşu... tadilat bitti...'},
+ {id:'sporcu', rate:0.95, name:'SALON ŞOVCUSU', skin:'#d99a6c', hair:'grey', hairColor:'#1a1410', brow:'#1a1410', shirt:'#1d1d22', acc:'tank', band:'#e8262f', goatee:true,
+  lines:['Abi bak, bu kol bir yılın emeği!','Aynanın önünden çekil, set yapıyorum!','Bacak günü mü? Ben bacak çalıştırmam!','Protein tozunu kahvaltıya da katıyorum!','Selfie çekmeden set saymaz!','Bu ağırlığı kaldırırım ama bugün dinlenme günü!','Pazu ölçüm kırk iki, sorarsan!','Ben ısınırken senin antrenman biter!'],
+  ah:['Ay! Pazum!','Oha! Kası bozdun!','Ahh! Proteinim döküldü!'], ko:'Tamam... bugün bacak günü olsun...'},
+ {id:'uzman', rate:1.0, name:'YORUM UZMANI', skin:'#e8b48c', hair:'grey', hairColor:'#8a8a8a', brow:'#5a5a5a', shirt:'#2c3e66', acc:'uzman', tie:'#e8b400', mustache:true,
+  lines:['Ben olsam o golü kafayla atardım!','Bu konuda en iyisini ben bilirim!','Ekonomiyi düzeltmek kolay, bana sorsalar!','Hocayı değiştireceksin, bu kadar basit!','Doktor değilim ama bir şey söyleyeyim!','Ben demiştim, kimse dinlemedi!','Uzman değilim ama her konuda fikrim var!','Hakem görmedi ama ben gördüm!'],
+  ah:['Ay! Ben bunu öngörmüştüm!','Oha! Analizim bozuldu!','Ahh! Kravatım!'], ko:'Tamam... bu konuda... yorum yapmıyorum...'},
+ {id:'kripto', rate:1.05, name:'KRİPTO GURUSU', skin:'#efc29a', hair:'backcap', hairColor:'#2a1c12', brow:'#3a2416', shirt:'#151a2e', acc:'chain', shades:true,
+  lines:['Bu coin aya gidecek, evini sat al!','Düştü mü? Hayır, indirimde!','Ben milyoner olacağım, yarın sabah!','Grafiğe bak, kesin yükselecek!','Kaybetmedim, uzun vadeli yatırım!','Benim kursumu al, zengin ol!','Arabayı sattım, coin aldım!','Ayı piyasası mı? Ben boğayım!'],
+  ah:['Ay! Cüzdanım!','Oha! Piyasa çöktü!','Ahh! Coinim!'], ko:'Tamam... hepsini... zararına sattım...'},
+ {id:'kornaci', rate:1.0, name:'KORNACI', skin:'#dca57c', hair:'cap', capTxt:'BİİP!', hairColor:'#d62828', brow:'#1e1612', shirt:'#3a3f47', acc:'korna', mustache:true, shades:true,
+  lines:['Işık daha yeşile dönmedi, bip biiip!','Önündeki uyuyor mu? Biiip!','Korna çalmazsam araba gitmiyor ki!','Gece ikide de korna çalarım, ne olacak!','Hadi be kardeşim, sabah oldu!','Yeşil yandı, bir saniye geçti, bip bip!','Kornam benim sesim, susmam!','Düğün yok ama ben yine çalarım!'],
+  ah:['Ay! Kornam!','Oha! Biip!','Ahh! Direksiyonum!'], ko:'Tamam... bir daha... kornaya basmayacağım...'},
+ {id:'kaynakci', rate:1.05, name:'KAYNAKÇI', skin:'#e2ae84', hair:'grey', hairColor:'#120d0a', brow:'#120d0a', shirt:'#c43d1c', acc:'yaris', shades:true, goatee:true,
+  lines:['Sıra mı? Ben sırada beklemem!','Emniyet şeridi benim özel yolum!','Sinyal mi? O ne işe yarıyor?','En öne geçip araya kafayı sokarım!','Siz bekleyin, benim işim acil!','Sağdan geçtim, soldan geçtim, öndeyim!','Köprü trafiğinde en önde ben varım!','Bekleyenler enayi, ben akıllıyım!'],
+  ah:['Ay! Şeridim!','Oha! Sıraya mı soktun beni?','Ahh! Tamponum!'], ko:'Tamam... sıraya gireceğim... en arkaya...'},
+ {id:'geveze', rate:1.12, name:'GEVEZE', skin:'#eab48c', hair:'grey', hairColor:'#6b4423', brow:'#4a2e18', shirt:'#f08a24', acc:'sesmesaj', chatty:true,
+  lines:['Dur dur, daha bitmedi, bir şey anlatacağım!','Teyzemin komşusunun oğlu var ya, işte o...','Neyse uzatmayayım ama bir şey daha söyleyeyim!','Sesli mesaj attım, sadece on iki dakika!','Sözümü kesme, ben konuşuyorum!','Kısaca anlatayım: her şey üç yıl önce başladı...','Telefonda iki saat konuştuk, daha bitmedi!','Ben aslında az konuşurum, biliyorsun değil mi?'],
+  ah:['Ay! Lafımı kestin!','Oha! Nerede kalmıştım?','Ahh! Dilim!'], ko:'Tamam... sustum... ama bir şey daha... yok yok, sustum...'},
 ];
 const ALLCHARS=[...CHARS];
 { const ks=(Q.get('k')||'').split(',').filter(x=>x!=='').map(Number).filter(i=>ALLCHARS[i]);
@@ -394,6 +412,18 @@ function drawBody(C,x,y,s){
   else if(C.acc==='hoodie'){ // kapüşonlu: kapüşon, ipler, kanguru cebi
     ell(0,10,240,70,shade(C.shirt,-0.25)); c.strokeStyle='#f3efe6'; c.lineWidth=10; c.beginPath(); c.moveTo(-50,40); c.lineTo(-58,230); c.moveTo(50,40); c.lineTo(58,230); c.stroke();
     ell(-58,240,12,12,'#f3efe6'); ell(58,240,12,12,'#f3efe6'); rr(-190,400,380,190,50,shade(C.shirt,-0.15)); }
+  else if(C.acc==='tank'){ // askılı atlet + kaslar
+    const sk=C.skin; ell(-235,110,120,150,sk); ell(235,110,120,150,sk); c.strokeStyle=shade(sk,-0.2); c.lineWidth=6; c.beginPath(); c.arc(-235,150,70,3.6,5.4); c.moveTo(165,140); c.arc(235,150,70,4.0,5.8); c.stroke();
+    ell(0,0,150,60,sk); rr(-150,-5,60,120,20,C.shirt); rr(90,-5,60,120,20,C.shirt); txt('GYM',0,330,70,'#e8262f','center',0.1); }
+  else if(C.acc==='uzman'){ c.fillStyle='#fff';c.beginPath();c.moveTo(-85,0);c.lineTo(85,0);c.lineTo(0,180);c.fill();
+    c.fillStyle=C.tie;c.beginPath();c.moveTo(-20,22);c.lineTo(20,22);c.lineTo(32,200);c.lineTo(0,245);c.lineTo(-32,200);c.fill();
+    c.save(); c.translate(-190,200); c.rotate(-0.08); rr(-85,-34,170,68,10,'#fff'); txt('UZMAN',0,2,40,'#c8202c','center',0); c.restore(); }
+  else if(C.acc==='chain'){ c.strokeStyle='#ffcf4a'; c.lineWidth=14; c.beginPath(); c.moveTo(-95,0); c.quadraticCurveTo(0,240,95,0); c.stroke();
+    ell(0,200,56,56,'#ffcf4a'); ell(0,200,44,44,'#e0a800'); txt('₿',0,204,62,'#fff7d0','center',0); txt('HODL',0,420,64,'#ff9f1a','center',0.1); }
+  else if(C.acc==='korna'){ c.save(); c.translate(170,230); c.rotate(-0.35); ell(-70,0,40,40,'#1b1b1b'); c.fillStyle='#e8c21a'; c.beginPath(); c.moveTo(-40,-14); c.lineTo(80,-55); c.lineTo(80,55); c.lineTo(-40,14); c.fill(); ell(80,0,14,55,'#c9a400'); c.restore(); }
+  else if(C.acc==='yaris'){ rr(-120,0,40,640,0,'#fff'); rr(80,0,40,640,0,'#fff'); c.fillStyle='#111'; c.beginPath(); c.moveTo(-70,0); c.lineTo(70,0); c.lineTo(0,90); c.fill(); txt('NO:1',-215,260,48,'#fff','center',0.1); }
+  else if(C.acc==='sesmesaj'){ rr(-190,190,380,120,40,'#25d366'); c.fillStyle='#25d366'; c.beginPath(); c.moveTo(-150,300); c.lineTo(-180,350); c.lineTo(-110,305); c.fill(); ell(-130,250,28,28,'#fff'); c.fillStyle='#25d366'; c.beginPath(); c.moveTo(-140,234); c.lineTo(-115,250); c.lineTo(-140,266); c.fill();
+    for(let i=0;i<14;i++){ const h=10+((i*37)%5)*9; rr(-85+i*13,250-h/2,7,h,3,'#fff'); } txt('12:47',125,250,34,'#fff','center',0); }
   else if(C.acc==='earring'){ for(let i=-5;i<=5;i++) ell(i*22,40+(25-i*i)*2,11,11,'#f4f1e8'); }
   else if(C.acc==='tag'){ c.save();c.translate(150,190);c.rotate(0.25); rr(-80,-45,160,90,12,'#ffe14d'); ell(-58,0,9,9,C.shirt); c.font='900 44px "Arial Black",Impact';c.fillStyle='#c8202c';c.textAlign='center';c.textBaseline='middle';c.fillText('ZAM!',12,3); c.restore(); }
   else if(C.acc==='robot'){ rr(-110,60,220,150,18,'#2d3748'); const b=Math.floor(performance.now()/300); ['#f56565','#48bb78','#ecc94b','#4299e1'].forEach((col,i)=>ell(-75+i*50,135,16,16,(b+i)%3?col:'#1a202c')); }
@@ -450,6 +480,7 @@ function drawHead(C,f,x,y,s,o){
     ell(-178,-40,24,50,'#2b2118'); ell(178,-40,24,50,'#2b2118');
     rr(-150,-330,300,160,44,hc); rr(-150,-215,300,32,8,'#3a3a44'); ell(0,-178,255,36,shade(hc,0.08));
   }
+  if(C.band){ rr(-196,-150,392,46,20,C.band); rr(-196,-140,392,8,4,'#fff8'); }
   if(C.shades) { c.strokeStyle='#ddd'; c.lineWidth=5; c.beginPath(); c.moveTo(198,30); c.quadraticCurveTo(215,110,170,200); c.stroke(); ell(197,28,10,12,'#ddd'); }
   if(C.acc==='headset'){ c.strokeStyle='#222'; c.lineWidth=16; c.beginPath(); c.ellipse(0,-10,212,262,0,Math.PI,0); c.stroke();
     rr(-232,-35,44,90,16,'#222'); rr(188,-35,44,90,16,'#222');
@@ -544,7 +575,7 @@ function loop(now){
     if(CFG.video&&vid.on&&!cur&&!slapQ.length&&vid.names.length&&now-stateT>2200&&now-vid.last>1150){
       vid.last=now; const n=vid.names.shift(); addSlaps(n,n,1,null,vid.names.length?VSLAP:FINAL); }
     // kimse vurmuyorsa gıcık laf
-    if(!CFG.seri&&!cur&&!slapQ.length&&now-hitT>4000&&now>voiceEnd+1500&&now-stateT>1600){ if(now-hitT>20000&&now-sunBos>30000&&now-stateT>20000){ sunBos=now; sun('bos',0); } else sayTaunt(); }
+    if(!CFG.seri&&!cur&&!slapQ.length&&now-hitT>(ch.chatty?1500:4000)&&now>voiceEnd+(ch.chatty?300:1500)&&now-stateT>1600){ if(now-hitT>20000&&now-sunBos>30000&&now-stateT>20000){ sunBos=now; sun('bos',0); } else sayTaunt(); }
   } else if(state==='ko'&&(CFG.seri?now-stateT>2400&&now>voiceEnd-350:now-stateT>3500&&(CFG.video||now>voiceEnd-200||now-stateT>7000))){ if(CFG.video){ state='end'; stateT=now; play('sfx/takip.mp3',0.7); if(CFG.promo) later(()=>play('anlatici/son.mp3',1.2),400);
     if(CFG.seri){ seri.endDur=3400; later(()=>{ const p=play('anlatici/seri_son.mp3',1.25); if(p) seri.endDur=Math.max(3400,250+p.dur*1000+700); },250); } } else if(CFG.secim==='anket') startPoll(now); else autoNext(now); }
   else if(state==='end'&&now-stateT>(CFG.promo?5500:CFG.seri?seri.endDur:4500)&&vid.on){ vid.on=false; stopRec(); }
