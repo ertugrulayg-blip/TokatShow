@@ -237,12 +237,20 @@ function handle(ev,d){
 // TikTok hediye adları (İngilizce gelir) → Türkçe; bilinmeyen olduğu gibi kalır
 const HEDIYE_TR={'rose':'Gül','finger heart':'Parmak Kalp','heart me':'Kalp','hand hearts':'El Kalp','ice cream cone':'Dondurma','doughnut':'Donut','perfume':'Parfüm','gg':'GG','tiktok':'TikTok','corgi':'Corgi','galaxy':'Galaksi','lion':'Aslan','universe':'Evren','sunglasses':'Güneş Gözlüğü','hat and mustache':'Şapka Bıyık','cap':'Şapka','confetti':'Konfeti','money gun':'Para Tabancası','love bang':'Aşk Patlaması','rainbow puke':'Gökkuşağı','swan':'Kuğu','train':'Tren','rocket':'Roket','sports car':'Spor Araba','fireworks':'Havai Fişek','mirror':'Ayna','hearts':'Kalpler','rosa':'Rosa','heart':'Kalp','coffee':'Kahve','tea':'Çay','cake':'Pasta','gold mine':'Altın Madeni','crown':'Taç','diamond':'Elmas','paper crane':'Kâğıt Turna','little crown':'Küçük Taç','cotton candy':'Pamuk Şeker','journey pass':'Yolculuk Kartı'};
 function hediyeAdi(a){ a=String(a||'').trim(); return HEDIYE_TR[a.toLowerCase()]||a||'Hediye'; }
+const YTIERS=[
+  {min:1000, name:'PASTA YAĞMURU!', slaps:12, shake:42, color:'#ff2bd6', w:'mix'},
+  {min:100,  name:'KOVA SUYU!',     slaps:1,  shake:26, color:'#7fd4ff', w:'tekme'},
+  {min:10,   name:'TÜY YASTIĞI!',   slaps:1,  shake:16, color:'#ffffff', w:'tuy'},
+  {min:0,    name:'KOCAMAN PASTA!', slaps:1,  shake:14, color:'#ffd9e6', w:'yumruk'}];
 function addSlaps(nick,uid,coins,pic,tierOv,hediye){
-  const tier=tierOv||TIERS.find(t=>coins>=t.min);
-  { const n=nickTemiz(nick); if(n&&tier!==FLICK) isimOku(hediye?n+', '+hediye.ad+' ile pasta attı!':n+'!',true); }
+  const canli=(YUM()&&!CFG.video);
+  if(canli&&tierOv===SHARE) tierOv={...SHARE,name:'PAYLAŞ KOVASI!',shake:26,color:'#7fd4ff',w:'tekme'}; // takip: dev pasta, paylaşım: kova
+  const buyuk=hediye||tierOv===FOLLOW||tierOv===SHARE||(tierOv&&tierOv.w==='tekme');
+  const tier=tierOv||(canli?YTIERS:TIERS).find(t=>coins>=t.min);
+  { const n=nickTemiz(nick); if(n&&tier!==FLICK&&(buyuk||!canli)) isimOku(hediye?n+', '+hediye.ad+' ile pasta attı!':n+'!',true); }
   if(!tierOv&&tier.min>=1000) sun('kombo',800); else if(!tierOv&&tier.min>=100) sun('tekme',800);
   const dmg=CFG.video?coins:Math.min(coins,CFG.hp*CFG.tavan/100); // canlıda tek hediyenin hasarı sınırlı
-  const b=board.get(uid)||{nick,coins:0,slaps:0}; b.nick=nick; b.coins+=coins; b.slaps+=tier.slaps; board.set(uid,b);
+  if(buyuk||!canli){ const b=board.get(uid)||{nick,coins:0,slaps:0}; b.nick=nick; b.coins+=coins; b.slaps+=adet(tier); board.set(uid,b); }
   if(slapQ.length>80){ slapQ[slapQ.length-1].coins+=dmg; return; }
   const d0=Math.random()<0.5?1:-1;
   for(let i=0;i<adet(tier);i++) slapQ.push({nick,pic,hediye,coins:dmg/adet(tier),tier,dir:i%2?-d0:d0,first:i===0,w:tier.w==='mix'?mixW(i):(tier.w||'tokat')});
@@ -260,8 +268,9 @@ const sohbetT=new Map();
 function onChat(uid,nick,t){
   if(state==='fight'||state==='intro'){ const now=performance.now(), tl=t.toLocaleLowerCase('tr-TR'), pst=/^\s*(pasta|🎂|🍰|🧁)/iu.test(tl), bln=/^\s*(balon|🎈|💦|💧)/iu.test(tl), kov=/^\s*(kova|🪣)/iu.test(tl), tuy=/^\s*(tüy|tuy|tavuk|🪶|🐔|🐓)/iu.test(tl), vur=pst||bln||kov||tuy||/^\s*(at|v+u+r+)\b/iu.test(tl), koru=/^\s*(temizle|sil|peçete|pecete|🧻|🧼|k+o+r+u+|❤|♥|💖|💗)/iu.test(tl);
     if(!vur&&!koru) return; if(now-(sohbetT.get(uid)||-1e9)<2500) return; sohbetT.set(uid,now);
+    if((YUM()&&!CFG.video)&&(kov||tuy)) return;
     if(tuy){ if(slapQ.length<40) slapQ.push({nick,pic:null,coins:CFG.hp*0.006,tier:TUY,dir:1,first:true,w:'tuy'}); }
-    else if(vur){ if(slapQ.length<40) slapQ.push({nick,pic:null,coins:CFG.hp*0.008,tier:FLICK,dir:Math.random()<0.5?1:-1,first:true,w:pst?'pasta':bln?'balon':kov?'kova':(Math.random()<0.5?'pasta':'balon')}); }
+    else if(vur){ if(slapQ.length<40) slapQ.push({nick,pic:null,coins:CFG.hp*0.008,sohbet:true,tier:FLICK,dir:Math.random()<0.5?1:-1,first:true,w:pst?'pasta':bln?'balon':kov?'kova':(Math.random()<0.5?'pasta':'balon')}); }
     else iyilestir(nick,now);
     return; }
   if(state!=='poll') return;
@@ -621,11 +630,11 @@ function drawHand(x,y,dir,s,nick,pic,w){
   txt('@'+cut(nick,12),sx,y,30*s,'#fff','center',0.12);
 }
 
-function drawAtis(t,d,kind,nick,pic,hy){
+function drawAtis(t,d,kind,nick,pic,hy,kucuk){
   if(kind==='kova'){ kovaCiz=[drawKova,t,nick,pic,hy]; return; }
   if(kind==='tuy'){ kovaCiz=[drawTuy,t,nick,pic,hy]; return; }
   if(t>0.5) return; const u=t/0.5, x0=540-d*900, x1=540-d*70, y0=1350, y1=hy+40, x=x0+(x1-x0)*u, y=y0+(y1-y0)*u-Math.sin(Math.PI*u)*260;
-  const s=kind==='damla'?0.6:kind==='devpasta'?1.5:1; c.save(); c.translate(x,y); c.scale(s,s);
+  const s=(kind==='damla'?0.6:kind==='devpasta'?1.5:1)*(kucuk?0.6:1); c.save(); c.translate(x,y); c.scale(s,s);
   if(kind==='pasta'||kind==='devpasta'){ c.rotate(-d*0.4+u*d*0.4); ell(0,34,100,24,'#cfd6dc'); ell(0,28,92,18,'#aab4bd'); ell(0,4,88,46,'#fff7ec'); ell(-20,-14,40,20,'#ffffff');
     if(kind==='devpasta'){ ell(0,-30,62,34,'#ffd9e6'); ell(0,-58,40,24,'#fff7ec'); } else ell(0,-18,52,26,'#ffd9e6'); ell(0,kind==='devpasta'?-86:-46,16,16,'#e8262f'); }
   else if(kind==='balon'){ c.rotate(u*d*2); ell(0,0,62,76,'#3fa9f5'); ell(-20,-28,14,22,'#ffffff99'); c.fillStyle='#2b86c8'; c.beginPath(); c.moveTo(-10,74); c.lineTo(10,74); c.lineTo(0,90); c.fill(); }
@@ -733,7 +742,7 @@ function draw(now){
     const t=Math.min(1,(now-cur.t0)/cur.dur), d=cur.dir, s=cur.tier.flick?0.8:1.3, contact=540-d*330;
     const hx= t<0.5 ? (540-d*1250)+(contact-(540-d*1250))*Math.pow(t/0.5,2) : contact-d*900*Math.pow((t-0.5)/0.5,2);
     const ky=cur.w==='tekme'?(t<0.5?260*(1-t/0.5):0):0; // tekme aşağıdan yükselir
-    if(YUM()&&!CFG.video) drawAtis(t,d,atisTur(cur),cur.nick,cur.pic,hy); else drawHand(hx,955+ky-(t>0.5?(t-0.5)*120:0),d,s,cur.nick,cur.pic,cur.w);
+    if(YUM()&&!CFG.video) drawAtis(t,d,atisTur(cur),cur.nick,cur.pic,hy,!!cur.sohbet); else drawHand(hx,955+ky-(t>0.5?(t-0.5)*120:0),d,s,cur.nick,cur.pic,cur.w);
   }
   // parçacıklar
   for(const p of parts){ c.globalAlpha=1-p.life/p.max; if(YUM()) ell(p.x,p.y,p.sz*0.8,p.sz*0.7,p.col); else star(p.x,p.y,p.sz,p.col,p.life*8); } c.globalAlpha=1;
@@ -777,8 +786,8 @@ function draw(now){
     txt(`${i+1}. ${cut(b.nick,13)}`,44,372+i*40,26,i?'#fff':'#ffd54a','left',0.1); txt(`${b.slaps} atış`,444,372+i*40,24,'#ddd','right',0.1); });
   txt('🤖 Sesler yapay zekâ ile üretildi',244,590,22,'#ffffffcc','center',0.12);
   // tarife
-  rr(616,290,440,YUM()?290:350,22,'#0008'); txt('NASIL OYNANIR?',836,325,28,'#ffe14d','center',0.1);
-  [['💬 pasta','🎂 Pasta','#ffd9e6'],['💬 balon','🎈 Su balonu','#7fd4ff'],['💬 kova','🪣 Kova su','#7fd4ff'],['💬 tüy','🪶 Tavuk tüyü','#ffffff'],['💬 temizle','🧻 Yüzü siler','#48e07a']]
+  rr(616,290,440,YUM()?210:350,22,'#0008'); txt('NASIL OYNANIR?',836,325,28,'#ffe14d','center',0.1);
+  [['💬 pasta','🎂 Pasta','#ffd9e6'],['💬 balon','🎈 Su balonu','#7fd4ff'],['💬 temizle','🧻 Yüzü siler','#48e07a']]
     .forEach(([a,b,col],i)=>{ txt(a,636,372+i*40,24,'#fff','left',0.1); txt(b,1036,372+i*40,26,col,'right',0.1); });
   if(!YUM()){ const hd=likeHedef||CFG.hedef, bas=hd-CFG.hedef, oran=Math.max(0,Math.min(1,(likeTop-bas)/CFG.hedef));
     txt(YUM()?`👍 ${hd} BEĞENİDE KÖPÜK PARTİSİ!`:`👍 ${hd} BEĞENİDE PASTA!`,836,580,24,'#ffd9e6','center',0.1); rr(640,602,392,26,13,'#000a'); if(oran>0.02) rr(640,602,Math.max(26,392*oran),26,13,'#ff7eb6');
