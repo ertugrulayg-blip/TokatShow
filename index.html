@@ -198,6 +198,9 @@ function kumKomut(o){ const now=performance.now(), C=CHARS.find(x=>x.id===o.id),
   else if(o.c==='hp'&&+o.v>0){ CFG.hp=+o.v; if(dmg>=CFG.hp&&state==='fight') ko(now); }
   else if(o.c==='sunucu') CFG.sunucu=CFG.sunucu==='0'?'1':'0';
   else if(o.c==='ses'&&/^(sfx|sunucu|anlatici)\/[a-z0-9_]+\.mp3$/.test(o.f||'')){ load(o.f).then(()=>play(o.f,o.f.startsWith('sfx/')?0.9:1.2)); }
+  else if(o.c==='vur'){ const T={tokat:TIERS[3],yumruk:TIERS[2],tekme:TIERS[1],kombo:TIERS[0]}[o.w]; if(!T||!oyunda) return;
+    const top={tokat:.03,yumruk:.07,tekme:.15,kombo:.3}[o.w]*CFG.hp, nick=CFG.hesap, d0=Math.random()<.5?1:-1;
+    for(let i=0;i<T.slaps;i++) slapQ.push({nick,pic:null,coins:top/T.slaps,tier:T,dir:i%2?-d0:d0,first:i===0,w:T.w==='mix'?WMIX[i%3]:T.w}); return; }
   else if(o.c==='sun'&&SUN[o.v]) sun(o.v,0);
   else if(o.c==='laf'&&oyunda) sayTaunt(true);
   else if(o.c==='ah'&&oyunda) sayAh();
