@@ -80,7 +80,8 @@ function cinsCiz(){ $('cins').innerHTML=CINS.map(([l,v])=>`<button class="${v===
 const SESLER=[['👏 Alkış','sfx/kalabalik.mp3'],['🔔 Zil','sfx/ko.mp3'],['💥 Mega','sfx/mega.mp3'],['✨ Ding','sfx/takip.mp3']];
 const SUNS=[['🎤 Yarısı','yari'],['🎤 Az kaldı','az'],['🎤 Son pasta','son'],['🎤 Sakin','bos']];
 function kodKaydet(){ KOD=val('kodIn').replace(/[^\w-]/g,''); if(!KOD) return; localStorage.setItem('tk_kod',KOD); basla(); }
-function cmd(o){ o.k='cmd'; fetch('https://ntfy.sh/tokatsov-'+KOD,{method:'POST',body:JSON.stringify(o)}).catch(()=>{$('bag').textContent='⚠️ Gönderilemedi (internet?)';}); }
+const sonCmd={};
+function cmd(o){ const ky=JSON.stringify(o), t=Date.now(); if(o.c!=='ping'&&t-(sonCmd[ky]||0)<800) return; sonCmd[ky]=t; o.k='cmd'; fetch('https://ntfy.sh/tokatsov-'+KOD,{method:'POST',body:JSON.stringify(o)}).catch(()=>{$('bag').textContent='⚠️ Gönderilemedi (internet?)';}); }
 function soyle(t,from){ if(!t) return; cmd({c:'soyle',t,g:cins}); if(from) $(from).value=''; }
 function kalipOku(k){ cmd({c:'kalip',s:k,n:val('nick'),g:cins}); }
 function ciz(){
