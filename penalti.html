@@ -20,7 +20,7 @@ canvas{height:100vh;max-width:100vw;object-fit:contain}
 'use strict';
 // ============ AYARLAR (?oy=10&ws=...&test=1&bg=green&sifirla=1) ============
 const Q=new URLSearchParams(location.search);
-const CFG={ wsUrl:Q.get('ws')||'ws://localhost:21213/', oy:+(Q.get('oy')||10), bg:Q.get('bg')||'stadyum', test:Q.get('test')==='1', atis:+(Q.get('atis')||3), cikis:+(Q.get('cikis')||8), ozet:+(Q.get('ozet')||7), jetonOy:+(Q.get('jetonoy')||5), gecis:3, isim:Q.get('isim')!=='0' };
+const CFG={ wsUrl:Q.get('ws')||'ws://localhost:21213/', oy:+(Q.get('oy')||10), bg:Q.get('bg')||'stadyum', test:Q.get('test')==='1', atis:+(Q.get('atis')||3), cikis:+(Q.get('cikis')||4), ozet:+(Q.get('ozet')||7), jetonOy:+(Q.get('jetonoy')||5), gecis:3, isim:Q.get('isim')!=='0' };
 const TAKIM=[
   {id:'gs', ad:'GALATASARAY', kisa:'GS', ipucu:'💬 1 ya da GS', tts:'Galatasaray', r1:'#fdb912', r2:'#a90432', desen:'yari', yazi:'#fdb912', re:/^\s*1\b|(^|[^\p{L}])(gs|(cimbom|galatasaray|galata|ultraslan|aslan)\p{L}*)([^\p{L}]|$)/iu},
   {id:'bjk',ad:'BEŞİKTAŞ',    kisa:'BJK',ipucu:'💬 2 ya da BJK · Beşiktaş · Kartal', tts:'Beşiktaş',   r1:'#ffffff', r2:'#111111', desen:'cizgi',yazi:'#ffffff', re:/^\s*2\b|(^|[^\p{L}])(bjk|(beşiktaş|besiktas|kartal|çarşı|carsi)\p{L}*)([^\p{L}]|$)/iu},
@@ -91,7 +91,7 @@ function oyuncuSec(t,taraf){ // o takımın tribününden: en çok oy gücüyle 
   const key=(mac?mac.sira:0)+'|'+t, eski=uyeler.get(secilen.get(key)); if(eski&&eski.t===t) return eski;
   const l=[...uyeler.entries()].filter(([,x])=>x.t===t); if(!l.length) return null; const [uid,u]=rand(l); secilen.set(key,uid); if(secilen.size>50) secilen.delete(secilen.keys().next().value); return u; }
 function sutCek(){ const S=suttaki(), K=kaledeki(), ss=oySayim('s'), ks=oySayim('k'), s=secim(ss), k=secim(ks), guc=(atis&&atis.guc)||0;
-  let sonuc; if(s.yon===k.yon) sonuc=Math.random()<(guc>=100?0.45:0.75)?'kurtar':'gol';
+  let sonuc; if(s.yon===k.yon) sonuc='kurtar'; // aynı köşe = her zaman kurtarış
   else sonuc=Math.random()<(guc>=100?0.03:0.12)?'direk':'gol';
   const liste=[...oylar].filter(([,o])=>o.yon).map(([uid,o])=>({nick:(uyeler.get(uid)||{nick:uid}).nick,...o}));
   for(const uid of oylar.keys()){ const u=uyeler.get(uid); if(u) u.hediyeOy=0; } // hediye oyları bu şutta kullanıldı
@@ -211,6 +211,7 @@ function puanDurumu(x,y){ rr(x,y,330,232,20,'#000c'); { const [a,b]=MACLAR[(macN
     [L.o,(L.ag-L.yg>0?'+':'')+(L.ag-L.yg),puan(i)].forEach((v,j)=>txt(String(v),x+[190,245,300][j],yy,24,j===2?'#ffd700':'#fff','center',.1)); }); }
 function tribunBilgi(){ rr(24,1196,650,96,22,'#000c'); txt('TRİBÜNE GEÇMEK İÇİN YORUMA YAZ:',349,1222,24,'#ffd700','center',.1);
   TAKIM.forEach((T,i)=>{ const x=130+i*215; forma(x-82,1246,36,32,T,6); txt(T.kisa,x-34,1263,32,T.yazi,'left',.12); }); }
+function kuralBilgi(){ rr(24,1196,650,96,22,'#000c'); txt('ℹ️ OY GÜCÜ',349,1222,24,'#ffd700','center',.1); txt('Takip edenin oyu 2 sayılır · Hediye = ekstra oy',349,1264,22,'#fff','center',.1); }
 function ligTablo(x,y){ rr(x,y,420,230,22,'#000b'); txt('LİG',x+210,y+30,30,'#ffd700','center',.1); c.font='800 22px sans-serif';
   const k=[['O',190],['G',230],['B',265],['M',300],['AV',345],['P',395]]; k.forEach(([s,dx])=>txt(s,x+dx,y+66,22,'#aaa','center',0));
   const LC=ligCanli(); siralama(LC).forEach((i,r)=>{ const L=LC[i], yy=y+104+r*42, T=TAKIM[i]; forma(x+16,yy-15,30,30,T,6); txt(T.kisa,x+60,yy,28,T.yazi,'left',.1);
@@ -233,7 +234,7 @@ function nasil(){ rr(40,880,1000,190,26,'#000b'); txt('NASIL OYNANIR?',540,918,3
 function loop(now){ requestAnimationFrame(loop); if(now-sonKare<30) return; sonKare=now; adim(now); ttsTick(now); ambiyansBaslat();
   arkaPlan(); tribun(1,40,290,1000,210); tribun(0,0,520,220,520); tribun(2,860,520,220,520); kale(); sahne(now); skorTabela();
   txt('⚽ PENALTI ŞOV',540,90,46,'#fff','center',.14);
-  if(durum!=='macsonu'&&durum!=='giris'){ puanDurumu(726,1196); tribunBilgi(); }
+  if(durum!=='macsonu'&&durum!=='giris'){ puanDurumu(726,1196); if((now/1000)%300<8) kuralBilgi(); else tribunBilgi(); }
   if(durum==='oy') oyPanel(now); else if(durum==='giris'){ nasil(); const A=TAKIM[mac.a], B=TAKIM[mac.b]; txt(A.ad+'  —  '+B.ad,540,1110,46,'#fff','center',.14); ligTablo(330,1150); }
   if(durum==='sonuc'&&now-durumT>=2600) ozetPanel(); else if(durum==='gecis') txt('SIRADAKİ ŞUT: '+TAKIM[suttaki()].ad,540,960,50,TAKIM[suttaki()].yazi,'center',.14);
   if(durum==='sonuc'&&now-durumT<2600){ const s=atis.sonuc, T=TAKIM[s==='kurtar'?atis.K:atis.S]; c.save(); c.translate(540,990); const k=1+Math.max(0,.4-(now-durumT)/600); c.scale(k,k);
