@@ -686,6 +686,7 @@ function draw(now){
   rr(24,290,440,270,22,'#0008'); txt('EN ÇOK TOKATLAYAN',244,325,28,'#ffe14d','center',0.1);
   [...board.values()].sort((a,b)=>b.coins-a.coins).slice(0,5).forEach((b,i)=>{
     txt(`${i+1}. ${cut(b.nick,13)}`,44,372+i*40,26,i?'#fff':'#ffd54a','left',0.1); txt(`${b.slaps} vuruş`,444,372+i*40,24,'#ddd','right',0.1); });
+  txt('🤖 Sesler yapay zekâ ile üretildi',244,590,22,'#ffffffcc','center',0.12);
   // tarife
   rr(616,290,440,350,22,'#0008'); txt('NASIL OYNANIR?',836,325,28,'#ffe14d','center',0.1);
   [['💬 Sohbete VUR yaz','Fiske','#9be7ff'],['💬 Sohbete KORU yaz','+Can','#48e07a'],['➕ Takip et','🥊 Yumruk','#25f4ee'],['↗ Paylaş','Tokat','#fe2c55'],[`👍 ${CFG.likesPerFlick} beğeni`,'Fiske','#9be7ff']]
@@ -706,7 +707,6 @@ function draw(now){
   // bağlantı durumu
   c.font='700 22px sans-serif'; c.textAlign='left'; c.fillStyle=conn?'#48bb78':'#f56565';
   c.fillText(conn?'● TikFinity bağlı':'○ TikFinity yok — test için T tuşu',16,1900);
-  c.font='700 22px sans-serif'; c.textAlign='right'; c.fillStyle='#ffffffb0'; c.fillText('🤖 Sesler yapay zekâ ile üretilmiştir',1064,1900);
 }
 // ============ VİDEO MODU ============
 const vid={on:false,names:[],total:0,last:0,title:'',rec:null,chunks:[]};
