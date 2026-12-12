@@ -219,21 +219,24 @@ function handle(ev,d){
       n = rc<prev ? rc : rc-prev;
       if(d.repeatEnd) streaks.delete(k); else streaks.set(k,rc);
     } else n=+d.repeatCount||1;
-    if(n>0) addSlaps(nick,uid,per*n,pic);
+    if(n>0) addSlaps(nick,uid,per*n,pic,null,{ad:hediyeAdi(d.giftName),img:d.giftPictureUrl||null,n});
   } else if(ev==='chat') onChat(uid,nick,String(d.comment||''));
   else if(ev==='like') onLike(+d.likeCount||1,nick,pic);
   else if(ev==='follow'){ if(followed.has(uid)) return; followed.add(uid); addSlaps(nick,uid,Math.max(CFG.followDmg,CFG.hp*0.04),pic,FOLLOW); }
   else if(ev==='share'){ const t=performance.now(); if(t-(shared.get(uid)||-1e9)<60000) return; shared.set(uid,t); addSlaps(nick,uid,CFG.shareDmg,pic,SHARE); }
 }
-function addSlaps(nick,uid,coins,pic,tierOv){
+// TikTok hediye adları (İngilizce gelir) → Türkçe; bilinmeyen olduğu gibi kalır
+const HEDIYE_TR={'rose':'Gül','finger heart':'Parmak Kalp','heart me':'Kalp','hand hearts':'El Kalp','ice cream cone':'Dondurma','doughnut':'Donut','perfume':'Parfüm','gg':'GG','tiktok':'TikTok','corgi':'Corgi','galaxy':'Galaksi','lion':'Aslan','universe':'Evren','sunglasses':'Güneş Gözlüğü','hat and mustache':'Şapka Bıyık','cap':'Şapka','confetti':'Konfeti','money gun':'Para Tabancası','love bang':'Aşk Patlaması','rainbow puke':'Gökkuşağı','swan':'Kuğu','train':'Tren','rocket':'Roket','sports car':'Spor Araba','fireworks':'Havai Fişek','mirror':'Ayna','hearts':'Kalpler','rosa':'Rosa','heart':'Kalp','coffee':'Kahve','tea':'Çay','cake':'Pasta','gold mine':'Altın Madeni','crown':'Taç','diamond':'Elmas','paper crane':'Kâğıt Turna','little crown':'Küçük Taç','cotton candy':'Pamuk Şeker','journey pass':'Yolculuk Kartı'};
+function hediyeAdi(a){ a=String(a||'').trim(); return HEDIYE_TR[a.toLowerCase()]||a||'Hediye'; }
+function addSlaps(nick,uid,coins,pic,tierOv,hediye){
   const tier=tierOv||TIERS.find(t=>coins>=t.min);
-  { const n=nickTemiz(nick); if(n&&tier!==FLICK) isimOku(n+'!',true); }
+  { const n=nickTemiz(nick); if(n&&tier!==FLICK) isimOku(hediye?n+', '+hediye.ad+' ile vurdu!':n+'!',true); }
   if(!tierOv&&tier.min>=1000) sun('kombo',800); else if(!tierOv&&tier.min>=100) sun('tekme',800);
   const dmg=CFG.video?coins:Math.min(coins,CFG.hp*CFG.tavan/100); // canlıda tek hediyenin hasarı sınırlı
   const b=board.get(uid)||{nick,coins:0,slaps:0}; b.nick=nick; b.coins+=coins; b.slaps+=tier.slaps; board.set(uid,b);
   if(slapQ.length>80){ slapQ[slapQ.length-1].coins+=dmg; return; }
   const d0=Math.random()<0.5?1:-1;
-  for(let i=0;i<tier.slaps;i++) slapQ.push({nick,pic,coins:dmg/tier.slaps,tier,dir:i%2?-d0:d0,first:i===0,w:tier.w==='mix'?WMIX[i%3]:(tier.w||'tokat')});
+  for(let i=0;i<tier.slaps;i++) slapQ.push({nick,pic,hediye,coins:dmg/tier.slaps,tier,dir:i%2?-d0:d0,first:i===0,w:tier.w==='mix'?WMIX[i%3]:(tier.w||'tokat')});
 }
 let likeTop=0, likeHedef=0, pasta=null, cilgin=0; const vurT=[];
 function iyilestir(nick,now){ if(state!=='fight'||dmg<=0) return; dmg=Math.max(0,dmg-CFG.hp*0.012); F.cL*=0.92; F.cR*=0.92;
@@ -278,7 +281,7 @@ function impact(sl,now){
     if(t.w==='mix') floats.push({txt:{tokat:'ŞLAK!',yumruk:'GÜM!',tekme:'PAT!'}[w],x:ix+dir*40,y:iy+90,col:'#fff',size:56,t0:now,dur:600,rot:dir*0.12});
     floats.push({tier:1,txt:t.name,x:ix+dir*-40,y:iy-60,col:t.color,size:t.flick?44:(t.shake>=26?96:70),t0:now,dur:900,rot:-dir*0.15});
     // vuranın adı karakterin göbeğinden yukarı süzülür (sırayla biraz sağa/sola kayar, üst üste binmesin)
-    nickN=(nickN+1)%3; floats.push({txt:'@'+cut(sl.nick,16),x:540+(nickN-1)*110,y:1480,col:t.flick?'#9be7ff':'#fff',size:t.flick?52:66,t0:now,dur:2300,pic:sl.pic,rise:560});
+    nickN=(nickN+1)%3; floats.push({txt:sl.hediye?'@'+cut(sl.nick,12)+' · '+(sl.hediye.n>1?sl.hediye.n+'x ':'')+sl.hediye.ad+' ile vurdu!':'@'+cut(sl.nick,16),x:sl.hediye?540:540+(nickN-1)*110,y:1480,col:t.flick?'#9be7ff':'#fff',size:t.flick?52:(sl.hediye?Math.min(54,Math.floor(1300/((sl.nick.length>12?13:sl.nick.length)+sl.hediye.ad.length+14))):66),t0:now,dur:2300,pic:sl.hediye&&sl.hediye.img||sl.pic,rise:560});
     while(floats.length>10) floats.shift();
   }
   if(t.w==='mix'&&!sl.first) floats.push({txt:{tokat:'ŞLAK!',yumruk:'GÜM!',tekme:'PAT!'}[w],x:ix+dir*40,y:iy+90,col:'#fff',size:56,t0:now,dur:600,rot:dir*0.12});
