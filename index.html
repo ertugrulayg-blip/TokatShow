@@ -334,7 +334,7 @@ function ac(){
   return AC;
 }
 function load(f){
-  if(!bufs.has(f)) bufs.set(f, fetch('ses/'+f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>ac().decodeAudioData(a)).then(b=>{ready.set(f,b);return b;}).catch(()=>null));
+  if(!bufs.has(f)) bufs.set(f, fetch('ses/'+f+'?s=2').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>ac().decodeAudioData(a)).then(b=>{ready.set(f,b);return b;}).catch(()=>null));
   return bufs.get(f);
 }
 const alog=[]; let nickN=0;
