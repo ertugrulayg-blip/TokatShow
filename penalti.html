@@ -190,13 +190,19 @@ function sahne(now){ if(!mac) return; const t=now-durumT, eski=durum==='sut'||du
     bx=540+(tx-540)*p; by=1330+(ty-1330)*p-Math.sin(Math.PI*p)*120; br=26-10*p;
     if(durum==='sonuc'){ const q=Math.min(1,t/600); if(atis.sonuc==='kurtar'){ bx=tx+(atis.sy==='sol'?-1:1)*q*300; by=ty+q*-200; } else if(atis.sonuc==='direk'){ bx=tx+(atis.sy==='sol'?-1:atis.sy==='sag'?1:0.3)*q*260; by=ty-q*180; } else { by=ty+q*40; } } }
   // şutçu (arkadan)
-  let sx=540-gx, sy=1520; if(durum==='gecis') bx=540+(eski?-gx*0.2:0); if(durum==='sut'){ const p=Math.min(1,t/300); sy=1520-p*120; } else if(durum==='sonuc') sy=1400;
+  let sx=540-gx, sy=1590; if(durum==='gecis') bx=540+(eski?-gx*0.2:0); if(durum==='sut'){ const p=Math.min(1,t/300); sy=1590-p*120; } else if(durum==='sonuc') sy=1470;
   const at=durum==='oy'||durum==='giris'||(durum==='gecis'&&!eski)?oyuncuSec(S,'s'):atis.atan;
   if(by>1000) { adam(sx,sy,1.35,TAKIM[S],true,0.1,0,at&&at.nick,at&&at.pic); topCiz(bx,by,br); } else { topCiz(bx,by,br); adam(sx,sy,1.35,TAKIM[S],true,0.1,0,at&&at.nick,at&&at.pic); } }
 function skorTabela(){ const A=TAKIM[mac.a], B=TAKIM[mac.b]; rr(150,132,780,104,24,'#000c'); forma(166,146,80,76,A,14); forma(834,146,80,76,B,14);
   txt(A.kisa,310,186,48,A.yazi,'center',.12); txt(B.kisa,770,186,48,B.yazi,'center',.12); txt(mac.ga+' - '+mac.gb,540,186,64,'#fff','center',.12);
   const iz=(l,x,dir)=>{ for(let i=0;i<Math.max(CFG.atis,l.length);i++){ const v=l[i]; ell(x+dir*i*30,256,11,11,v===undefined?'#ffffff44':v?'#2ee86b':'#ff3b3b'); } };
   iz(mac.izA,290,-1); iz(mac.izB,790,1); }
+function puanDurumu(x,y){ rr(x,y,330,196,20,'#000c'); txt('PUAN DURUMU',x+165,y+26,24,'#ffd700','center',.1);
+  [['O',190],['AV',245],['P',300]].forEach(([s,dx])=>txt(s,x+dx,y+58,18,'#aaa','center',0));
+  siralama().forEach((i,r)=>{ const L=lig[i], yy=y+92+r*36, T=TAKIM[i]; txt((r+1)+'.',x+22,yy,22,'#fff','center',.1); forma(x+40,yy-13,26,26,T,5); txt(T.kisa,x+76,yy,24,T.yazi,'left',.1);
+    [L.o,(L.ag-L.yg>0?'+':'')+(L.ag-L.yg),puan(i)].forEach((v,j)=>txt(String(v),x+[190,245,300][j],yy,24,j===2?'#ffd700':'#fff','center',.1)); }); }
+function tribunBilgi(){ rr(24,1196,650,96,22,'#000c'); txt('TRİBÜNE GEÇMEK İÇİN YORUMA YAZ:',349,1222,24,'#ffd700','center',.1);
+  TAKIM.forEach((T,i)=>{ const x=130+i*215; forma(x-82,1246,36,32,T,6); txt(T.kisa,x-34,1263,32,T.yazi,'left',.12); }); }
 function ligTablo(x,y){ rr(x,y,420,230,22,'#000b'); txt('LİG',x+210,y+30,30,'#ffd700','center',.1); c.font='800 22px sans-serif';
   const k=[['O',190],['G',230],['B',265],['M',300],['AV',345],['P',395]]; k.forEach(([s,dx])=>txt(s,x+dx,y+66,22,'#aaa','center',0));
   siralama().forEach((i,r)=>{ const L=lig[i], yy=y+104+r*42, T=TAKIM[i]; forma(x+16,yy-15,30,30,T,6); txt(T.kisa,x+60,yy,28,T.yazi,'left',.1);
@@ -219,6 +225,7 @@ function nasil(){ rr(40,880,1000,190,26,'#000b'); txt('NASIL OYNANIR?',540,918,3
 function loop(now){ requestAnimationFrame(loop); if(now-sonKare<30) return; sonKare=now; adim(now); ttsTick(now); ambiyansBaslat();
   arkaPlan(); tribun(1,40,290,1000,210); tribun(0,0,520,220,520); tribun(2,860,520,220,520); kale(); sahne(now); skorTabela();
   txt('⚽ PENALTI ŞOV',540,90,46,'#fff','center',.14);
+  if(durum!=='macsonu'&&durum!=='giris'){ puanDurumu(726,1196); tribunBilgi(); }
   if(durum==='oy') oyPanel(now); else if(durum==='giris'){ nasil(); const A=TAKIM[mac.a], B=TAKIM[mac.b]; txt(A.ad+'  —  '+B.ad,540,1110,46,'#fff','center',.14); ligTablo(330,1150); }
   if(durum==='sonuc'&&now-durumT>=2600) ozetPanel(); else if(durum==='gecis') txt('SIRADAKİ ŞUT: '+TAKIM[suttaki()].ad,540,960,50,TAKIM[suttaki()].yazi,'center',.14);
   if(durum==='sonuc'&&now-durumT<2600){ const s=atis.sonuc, T=TAKIM[s==='kurtar'?atis.K:atis.S]; c.save(); c.translate(540,990); const k=1+Math.max(0,.4-(now-durumT)/600); c.scale(k,k);
