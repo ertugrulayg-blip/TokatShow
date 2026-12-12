@@ -18,6 +18,9 @@ async function sesId(k){ const s=SESLER[k]; if(!s) return k; const [id,ad]=s; if
     try{ let r;
       if(ses==='efekt') r=await fetch(API+'/sound-generation?output_format=mp3_44100_128',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({text:metin,duration_seconds:+sn||2,prompt_influence:0.6})});
       else r=await fetch(API+'/text-to-speech/'+await sesId(ses)+'?output_format=mp3_44100_128',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({text:metin,model_id:'eleven_v4',language_code:'tr'})});
+      if(r.status===402&&ses!=='efekt'){ // ücretsiz hesap: kütüphane sesi yok → hazır ses (erkek: Adam, kadın: Sarah)
+        const hazir=ses==='anlatici2'?'EXAVITQu4vr4xnSDxMaL':'pNInz6obpgDQGcFmaJgB';
+        r=await fetch(API+'/text-to-speech/'+hazir+'?output_format=mp3_44100_128',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({text:metin,model_id:'eleven_v4',language_code:'tr'})}); }
       if(!r.ok) throw new Error(r.status+' '+(await r.text()).slice(0,200)); fs.writeFileSync(out,Buffer.from(await r.arrayBuffer())); n++; console.log('✓',yol);
     }catch(e){ hata++; console.log('HATA',yol,e.message); } }
   const k=await (await fetch(API+'/user/subscription',{headers:H})).json(); console.log('üretilen',n,'hata',hata,'· kredi',k.character_count+'/'+k.character_limit);
