@@ -67,6 +67,7 @@ const Q = new URLSearchParams(location.search);
 const CFG = {
   fps: +(Q.get('fps') || 30),       // saniyedeki kare (30 = laptop daha az yorulur; yayın da zaten 30)
   hedef: +(Q.get('hedef') || 1000), // beğeni hedefi (dolunca karakterin yüzüne pasta)
+  yumusak: Q.get('yumusak') || '1', // 1 = yara/morluk/kırık diş yok (TikTok taciz-zorbalık kısıtı yüzünden)
   isim: Q.get('isim') || '1',     // 0 = vuranın nickini sesli okuma kapalı
   sunucu: Q.get('sunucu') || '1', // 0 = anlatıcı sesi kapalı
   wsUrl: Q.get('ws') || 'ws://localhost:21213/', // TikFinity WebSocket
@@ -169,6 +170,7 @@ let conn=false, poll=null, likeAcc=0;
 const followed=new Set(), shared=new Map(), board=new Map(), streaks=new Map(), imgs=new Map(), slapQ=[], parts=[], floats=[];
 let cur=null, bubble=null, hitT=-1e9, megaT=-1e9;
 let tilt=0, tiltV=0, offX=0, offV=0, shakeAmt=0;
+const YUM=()=>CFG.yumusak!=='0';
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const cut=(s,n=14)=>s.length>n?s.slice(0,n-1)+'…':s;
 function getImg(u){ if(!u) return null; if(!imgs.has(u)){const i=new Image(); i.src=u; imgs.set(u,i);} const i=imgs.get(u); return i.complete&&i.naturalWidth?i:null; }
@@ -462,14 +464,14 @@ function drawHead(C,f,x,y,s,o){
   if(C.acc==='earring'){ ell(-192,72,11,11,'#ffd54a'); ell(192,72,11,11,'#ffd54a'); }
   if(C.acc==='robot'){ ell(-195,10,22,22,'#4a5568'); ell(195,10,22,22,'#4a5568'); }
   ell(0,0,190,235,skin);                                              // kafa
-  if(f.swL>0.02) ell(-110-40*f.swL,85,50+40*f.swL,65+25*f.swL,skin); // şişlik
-  if(f.swR>0.02) ell(110+40*f.swR,85,50+40*f.swR,65+25*f.swR,skin);
+  if(!YUM()&&f.swL>0.02) ell(-110-40*f.swL,85,50+40*f.swL,65+25*f.swL,skin); // şişlik
+  if(!YUM()&&f.swR>0.02) ell(110+40*f.swR,85,50+40*f.swR,65+25*f.swR,skin);
   c.save(); c.globalAlpha=0.22; ell(0,175,120,45,dk); c.restore();
   // yanak kızarıklığı + el izi
   [[-1,f.cL,f.swL],[1,f.cR,f.swR]].forEach(([sd,v,sw])=>{
     const cx=sd*(120+35*sw), cy=80;
-    glow(cx,cy,95+20*sw,'rgba(225,30,40,A)',v*0.75);
-    if(v>0.25){ c.save(); c.globalAlpha=Math.min(0.55,(v-0.25)*0.8); c.fillStyle='#b5121b'; c.translate(cx,cy); c.rotate(sd*0.3);
+    glow(cx,cy,95+20*sw,YUM()?'rgba(255,120,150,A)':'rgba(225,30,40,A)',YUM()?v*0.4:v*0.75);
+    if(v>0.25&&!YUM()){ c.save(); c.globalAlpha=Math.min(0.55,(v-0.25)*0.8); c.fillStyle='#b5121b'; c.translate(cx,cy); c.rotate(sd*0.3);
       rr(-32,-5,64,60,22,'#b5121b'); for(let i=0;i<4;i++) rr(-34+i*18,-70+Math.abs(i-1.5)*8,14,70,7,'#b5121b'); c.restore(); }
   });
   // saç / şapka
@@ -520,7 +522,7 @@ function drawHead(C,f,x,y,s,o){
     ell(ex+px,ey+4,hit?10:15,hit?10:15,'#1b1b1b'); ell(ex+px+5,ey-2,5,5,'#fff');
     if(b>0.35) ell(ex,ey-44+b*30,47,32,'#6a2a7a');
   };
-  eye(-75,-20,f.bL); eye(75,-20,f.bR);
+  eye(-75,-20,YUM()?0:f.bL); eye(75,-20,YUM()?0:f.bR);
   // kaşlar
   c.strokeStyle=C.brow; c.lineWidth=16; c.lineCap='round';
   for(const sd of [-1,1]){ c.beginPath(); if(hit||ko){c.moveTo(sd*118,-98);c.lineTo(sd*40,-104);} else {c.moveTo(sd*120,-84);c.lineTo(sd*40,-60);} c.stroke(); }
@@ -544,12 +546,12 @@ function drawHead(C,f,x,y,s,o){
   else if(hit){ ell(0,152,32,42,'#4a0d0d'); }
   else if(o.talk>0.05){ const m=o.talk; rr(-58+m*8,128,116-m*16,26+m*44,18,'#4a0d0d'); rr(-50+m*8,131,100-m*16,13,6,C.hair==='robot'?'#9ae6b4':'#fff'); if(m>0.35) ell(0,140+m*38,28-m*4,9+m*7,'#e05a6a'); }
   else { rr(-62,128,124,42,16,'#4a0d0d'); rr(-56,131,112,16,6,C.hair==='robot'?'#9ae6b4':'#fff');
-    if(f.tooth){ c.fillStyle='#4a0d0d'; c.fillRect(8,131,22,16); } }
+    if(f.tooth&&!YUM()){ c.fillStyle='#4a0d0d'; c.fillRect(8,131,22,16); } }
   if(C.goatee){ c.fillStyle=C.hairColor; c.beginPath(); c.moveTo(-30,182); c.lineTo(30,182); c.lineTo(0,262); c.fill(); }
   // yara bandı
   const plaster=(px,py,rot)=>{ c.save(); c.translate(px,py); c.rotate(rot); rr(-62,-18,124,36,10,'#e8c391'); rr(-20,-14,40,28,6,'#f6e3c6'); c.fillStyle='#c9a06a'; for(const dx of [-45,-35,35,45]) ell(dx,0,3,3,'#c9a06a'); c.restore(); };
-  if(f.band>=1){ plaster(-70,-150,0.5); plaster(-70,-150,-0.5); }
-  if(f.band>=2) plaster(125,30,-0.35);
+  if(!YUM()&&f.band>=1){ plaster(-70,-150,0.5); plaster(-70,-150,-0.5); }
+  if(!YUM()&&f.band>=2) plaster(125,30,-0.35);
   c.restore();
 }
 function drawChar(C,f,x,y,s,o){ drawBody(C,x+(o.bodyOff||0),y+215*s,s); drawHead(C,f,x+(o.headOff||0),y,s,o); }
@@ -695,7 +697,7 @@ function draw(now){
     txt(`👍 ${hd} BEĞENİDE PASTA!`,836,580,24,'#ffd9e6','center',0.1); rr(640,602,392,26,13,'#000a'); if(oran>0.02) rr(640,602,Math.max(26,392*oran),26,13,'#ff7eb6');
     txt(`${Math.max(0,likeTop-bas)} / ${CFG.hedef}`,836,615,18,'#fff','center',0.12); }
   // K.O.
-  if(state==='ko'){ const p=Math.min(1,(now-stateT)/500), sc=easeBounce(p); c.save(); c.translate(540,660); c.scale(sc,sc); c.rotate(-0.08); txt('K.O.!',0,0,230,'#ff2b2b','center',0.1); c.restore();
+  if(state==='ko'){ const p=Math.min(1,(now-stateT)/500), sc=easeBounce(p); c.save(); c.translate(540,660); c.scale(sc,sc); c.rotate(-0.08); if(YUM()) txt('PES ETTİ!',0,0,150,'#ffe14d','center',0.1); else txt('K.O.!',0,0,230,'#ff2b2b','center',0.1); c.restore();
     txt('@'+cut(lastNick,16)+' bitirdi!',540,1240,58,'#ffe14d'); }
   if(state==='intro') txt('YENİ KURBAN!',540,500,96,'#ff4d2e');
   // anket
@@ -801,7 +803,7 @@ function drawVideoHud(now){
       txt(`${promo.i+1} / ${ALLCHARS.length}`,540,1290,40,'#fff','center',0.14); }
   } else if(vid.title) wrapTxt(vid.title,540,345,54,'#fff',980,64);
   if(vid.total){ const done=vid.total-vid.names.length; txt(`TAKİPÇİ ${done} / ${vid.total}`,540,1290,44,'#25f4ee','center',0.14); }
-  if(state==='ko'){ const p=Math.min(1,(now-stateT)/500), sc=easeBounce(p); c.save(); c.translate(540,660); c.scale(sc,sc); c.rotate(-0.08); txt('K.O.!',0,0,230,'#ff2b2b','center',0.1); c.restore();
+  if(state==='ko'){ const p=Math.min(1,(now-stateT)/500), sc=easeBounce(p); c.save(); c.translate(540,660); c.scale(sc,sc); c.rotate(-0.08); if(YUM()) txt('PES ETTİ!',0,0,150,'#ffe14d','center',0.1); else txt('K.O.!',0,0,230,'#ff2b2b','center',0.1); c.restore();
     txt('@'+cut(lastNick,16)+' bitirdi!',540,1240,58,'#ffe14d'); }
   if(state==='intro'&&!CFG.promo) txt('YENİ KURBAN!',540,560,96,'#ff4d2e');
   if(state==='end'&&CFG.seri){ const p=Math.min(1,(now-stateT)/450);
