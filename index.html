@@ -369,7 +369,8 @@ const SUN={yari:2,az:2,son:2,ko:2,bos:3}, sunSon={}; let sunQ=null, sunEnd=0, su
 const sunOn=()=>!CFG.video&&CFG.sunucu!=='0';
 const SUN_TTS={az:['Az kaldı! Son pastayı kim atacak?'],son:['Son pasta! Kim atacak?'],ko:['Kremaya bulandı! Tebrikler!'],bos:['Yüzü tertemiz kaldı!','Ortalık çok sakin!','Krema bekleniyor!'],tekme:['Kova suyu geldi!']};
 const ESKI_G=['patron','evsahibi','spam','seytan','disguc','kantinci','kanka','taksici','spoilerci','matkapci'];
-function sun(k,bekle=2500){ if(!sunOn()) return; if(YUM()){ if(SUN_TTS[k]){ if(TTS){ ttsQ.push(rand(SUN_TTS[k])); if(ttsQ.length>3) ttsQ.shift(); } return; }
+function sun(k,bekle=2500){ if(!sunOn()) return; if(YUM()){ const PF={yari:['p_yari1'],az:['p_az1'],son:['p_son1'],ko:['p_ko1','p_ko2'],bos:['p_bos1','p_bos2','p_bos3'],tekme:['p_kova']}[k]; if(PF){ const l=PF.map(f=>'sunucu/'+f+'.mp3').filter(f=>ready.get(f)); if(l.length){ sunQ={f:rand(l),t:performance.now(),bekle}; return; } }
+    if(SUN_TTS[k]){ if(TTS){ ttsQ.push(rand(SUN_TTS[k])); if(ttsQ.length>3) ttsQ.shift(); } return; }
     if(k==='yari'){ sunQ={f:'sunucu/yari2.mp3',t:performance.now(),bekle}; return; }
     if(k.startsWith('g_')&&ESKI_G.includes(k.slice(2))){ const C=ALLCHARS.find(x=>x.id===k.slice(2)); if(TTS&&C){ ttsQ.push('Sırada '+C.name.toLocaleLowerCase('tr-TR')+' var! Pastaları hazırlayın!'); if(ttsQ.length>3) ttsQ.shift(); } return; } }
   let f=k; if(SUN[k]){ let i; do{ i=1+Math.floor(Math.random()*SUN[k]); }while(SUN[k]>1&&i===sunSon[k]); sunSon[k]=i; f=k+i; }
@@ -394,7 +395,7 @@ function ttsTick(now){ for(let i=ttsQ.length-1;i>=0;i--) if(ttsQ[i].isim&&now-tt
 function sunTick(now){ ttsTick(now); if(ttsBusy) voiceEnd=Math.max(voiceEnd,now+150); if(!sunQ) return; if(now<voiceEnd&&now-sunQ.t<sunQ.bekle) return;
   const p=play(sunQ.f,1.2); sunQ=null; if(p){ sunEnd=now+p.dur*1000+250; voiceEnd=Math.max(voiceEnd,sunEnd); } }
 function sunCan(r){ if(r>=1) return; const l=r>=0.9?3:r>=0.75?2:r>=0.5?1:0; if(l>sunLvl){ sunLvl=l; sun(l===3?'son':l===2?'az':'yari',1500); } }
-{ const sl=["yari1","yari2","az1","az2","son1","son2","ko1","ko2","bos1","bos2","bos3","tekme","kombo"]; addEventListener("load",()=>{ if(!CFG.video){ sl.forEach(f=>load("sunucu/"+f+".mp3")); CHARS.forEach(C=>load("sunucu/g_"+C.id+".mp3")); if(KUM) KALIP.forEach(k=>{ load("kalip/erkek_"+k+".mp3"); load("kalip/kadin_"+k+".mp3"); }); } }); }
+{ const sl=["yari1","yari2","az1","az2","son1","son2","ko1","ko2","bos1","bos2","bos3","tekme","kombo"]; addEventListener("load",()=>{ if(!CFG.video){ ['p_yari1','p_az1','p_son1','p_ko1','p_ko2','p_bos1','p_bos2','p_bos3','p_kova'].forEach(f=>load('sunucu/'+f+'.mp3')); sl.forEach(f=>load("sunucu/"+f+".mp3")); CHARS.forEach(C=>load("sunucu/g_"+C.id+".mp3")); if(KUM) KALIP.forEach(k=>{ load("kalip/erkek_"+k+".mp3"); load("kalip/kadin_"+k+".mp3"); }); } }); }
 function play(f,vol=1){
   const rate=(ALLCHARS.find(C=>f.startsWith(C.id+'/'))||{}).rate||1;
   if(RENDER){ const b=ready.get(f); if(!b) return 0; const e={b,at:performance.now(),vol,rate,stop(){ e.end=performance.now(); }}; alog.push(e); return {src:e,dur:b.duration/rate}; }

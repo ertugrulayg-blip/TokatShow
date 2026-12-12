@@ -1,0 +1,23 @@
+name: Ses üret
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/ses-listesi.json']
+permissions:
+  contents: write
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/ses-ci.js
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add ses
+          git diff --cached --quiet || (git commit -m "Sesler üretildi (ElevenLabs)" && git push)

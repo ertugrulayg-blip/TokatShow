@@ -1,0 +1,22 @@
+[
+ ["mert","penalti/kurtar3.mp3","[excited Turkish football commentator, shouting] Olamaz! Kaleci gole izin vermedi!"],
+ ["mert","penalti/direk1.mp3","[excited Turkish football commentator, shouting] Direk! Top direkten döndü!"],
+ ["mert","penalti/direk2.mp3","[excited Turkish football commentator, shouting] Ah! Az farkla dışarı!"],
+ ["mert","penalti/berabere.mp3","[excited Turkish football commentator, shouting] Maç berabere bitti! Puanlar paylaşıldı!"],
+ ["mert","penalti/k_gs.mp3","[excited Turkish football commentator, shouting] Kazanan Galatasaray! Tebrikler Galatasaray taraftarı!"],
+ ["mert","penalti/k_bjk.mp3","[excited Turkish football commentator, shouting] Kazanan Beşiktaş! Tebrikler Beşiktaş taraftarı!"],
+ ["mert","penalti/k_fb.mp3","[excited Turkish football commentator, shouting] Kazanan Fenerbahçe! Tebrikler Fenerbahçe taraftarı!"],
+ ["mert","penalti/m_0_1.mp3","[excited Turkish football commentator, shouting] Sıradaki maç: Galatasaray, Beşiktaş karşısında!"],
+ ["mert","penalti/m_1_2.mp3","[excited Turkish football commentator, shouting] Sıradaki maç: Beşiktaş, Fenerbahçe karşısında!"],
+ ["mert","penalti/m_2_0.mp3","[excited Turkish football commentator, shouting] Sıradaki maç: Fenerbahçe, Galatasaray karşısında!"],
+ ["anlatici2","sunucu/p_yari1.mp3","[cheerful Turkish show host] Yüzünün yarısı kremaya bulandı!"],
+ ["anlatici2","sunucu/p_az1.mp3","[cheerful Turkish show host] Az kaldı! Son pasta kimden gelecek?"],
+ ["anlatici2","sunucu/p_son1.mp3","[cheerful Turkish show host] Son pasta! Yüzünde temiz yer kalmadı!"],
+ ["anlatici2","sunucu/p_ko1.mp3","[cheerful Turkish show host] Ve kremaya bulandı! Tebrikler!"],
+ ["anlatici2","sunucu/p_ko2.mp3","[cheerful Turkish show host] Tamamen kremaya bulandı! Muhteşem!"],
+ ["anlatici2","sunucu/p_bos1.mp3","[cheerful Turkish show host] Yüzü tertemiz kaldı!"],
+ ["anlatici2","sunucu/p_bos2.mp3","[cheerful Turkish show host] Ortalık çok sakin!"],
+ ["anlatici2","sunucu/p_bos3.mp3","[cheerful Turkish show host] Krema bekleniyor!"],
+ ["anlatici2","sunucu/p_kova.mp3","[cheerful Turkish show host] Kova suyu geldi! Sırılsıklam oldu!"],
+ ["anlatici2","sunucu/p_tuy.mp3","[cheerful Turkish show host] Tüyler uçuşuyor!"]
+]
