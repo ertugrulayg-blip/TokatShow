@@ -11,7 +11,7 @@ async function sesId(k){ const s=SESLER[k]; if(!s) return k; const [id,ad]=s; if
   const mine=await (await fetch(API+'/voices',{headers:H})).json();
   if(!mine.voices?.some(v=>v.voice_id===id)){ const q=await (await fetch(API+'/shared-voices?language=tr&search='+encodeURIComponent(ad)+'&page_size=30',{headers:H})).json();
     const v=q.voices?.find(x=>x.voice_id===id); if(!v) throw new Error(ad+' kütüphanede yok');
-    const r=await fetch(API+'/voices/add/'+v.public_owner_id+'/'+id,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({new_name:ad})}); if(!r.ok) throw new Error('ses eklenemedi '+r.status+' '+await r.text()); }
+    const r=await fetch(API+'/voices/add/'+v.public_owner_id+'/'+id,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({new_name:ad})}); if(!r.ok) console.log('(ses hesaba eklenemedi, doğrudan denenecek)',ad); }
   eklendi.add(id); return id; }
 (async()=>{ const L=JSON.parse(fs.readFileSync(path.join(__dirname,'ses-listesi.json'),'utf8')); let n=0, hata=0;
   for(const [ses,yol,metin,sn] of L){ const out=path.join(__dirname,'..','ses',yol); if(fs.existsSync(out)) continue; fs.mkdirSync(path.dirname(out),{recursive:true});

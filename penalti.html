@@ -22,9 +22,9 @@ canvas{height:100vh;max-width:100vw;object-fit:contain}
 const Q=new URLSearchParams(location.search);
 const CFG={ wsUrl:Q.get('ws')||'ws://localhost:21213/', oy:+(Q.get('oy')||10), bg:Q.get('bg')||'stadyum', test:Q.get('test')==='1', atis:+(Q.get('atis')||5), isim:Q.get('isim')!=='0' };
 const TAKIM=[
-  {id:'gs', ad:'GALATASARAY', kisa:'GS', tts:'Galatasaray', r1:'#fdb912', r2:'#a90432', desen:'yari', yazi:'#fdb912', re:/^\s*(1|gs|cimbom|galatasaray|aslan)\b/iu},
-  {id:'bjk',ad:'BEŞİKTAŞ',    kisa:'BJK',tts:'Beşiktaş',   r1:'#ffffff', r2:'#111111', desen:'cizgi',yazi:'#ffffff', re:/^\s*(2|bjk|beşiktaş|besiktas|kartal)\b/iu},
-  {id:'fb', ad:'FENERBAHÇE',  kisa:'FB', tts:'Fenerbahçe', r1:'#ffed00', r2:'#0b2a6f', desen:'cizgi',yazi:'#ffed00', re:/^\s*(3|fb|fener|fenerbahçe|fenerbahce|kanarya)\b/iu}];
+  {id:'gs', ad:'GALATASARAY', kisa:'GS', tts:'Galatasaray', r1:'#fdb912', r2:'#a90432', desen:'yari', yazi:'#fdb912', re:/^\s*1\b|(^|[^\p{L}])(gs|(cimbom|galatasaray|galata|ultraslan|aslan)\p{L}*)([^\p{L}]|$)/iu},
+  {id:'bjk',ad:'BEŞİKTAŞ',    kisa:'BJK',tts:'Beşiktaş',   r1:'#ffffff', r2:'#111111', desen:'cizgi',yazi:'#ffffff', re:/^\s*2\b|(^|[^\p{L}])(bjk|(beşiktaş|besiktas|kartal|çarşı|carsi)\p{L}*)([^\p{L}]|$)/iu},
+  {id:'fb', ad:'FENERBAHÇE',  kisa:'FB', tts:'Fenerbahçe', r1:'#ffed00', r2:'#0b2a6f', desen:'cizgi',yazi:'#ffed00', re:/^\s*3\b|(^|[^\p{L}])(fb|(fener|kanarya)\p{L}*)([^\p{L}]|$)/iu}];
 const MACLAR=[[0,1],[1,2],[2,0]];
 const c=document.getElementById('c').getContext('2d'), W=1080, H=1920;
 const rand=a=>a[Math.floor(Math.random()*a.length)], cut=(s,n=14)=>s.length>n?s.slice(0,n-1)+'…':s;
@@ -121,7 +121,7 @@ function handle(ev,d){ const nick=d.nickname||d.uniqueId||'anonim', uid=d.unique
   else if(ev==='follow'){ if(takipEdenler.has(uid)) return; takipEdenler.add(uid); const u=uyeler.get(uid)||katil(uid,nick,pic,enAzTakim(),true); duyuru('@'+cut(nick,14)+' · '+TAKIM[u.t].kisa+' tribününe katıldı!',TAKIM[u.t].yazi,pic); }
 }
 function onChat(uid,nick,pic,t){ const tl=t.toLocaleLowerCase('tr-TR');
-  const ti=TAKIM.findIndex(T=>T.re.test(tl)); if(ti>=0){ katil(uid,nick,pic,ti); return; }
+  let ti=-1, ilk=1e9; TAKIM.forEach((T,i)=>{ const m=tl.match(T.re); if(m&&m.index<ilk){ ilk=m.index; ti=i; } }); if(ti>=0&&!/^\s*(sol|orta|sağ|sag)\b/u.test(tl)){ katil(uid,nick,pic,ti); return; }
   const m=tl.match(/^\s*(sol|orta|sağ|sag)\b/u); if(!m||durum!=='oy') return; const u=uyeler.get(uid); if(!u) return;
   const taraf=u.t===suttaki()?'s':u.t===kaledeki()?'k':null; if(!taraf) return; u.son=performance.now();
   const yon=m[1]==='sag'?'sağ':m[1], y=yon==='sağ'?'sag':yon, eski=oylar.get(uid); oylar.set(uid,{yon:y,agirlik:(eski?eski.agirlik:1),taraf}); }
