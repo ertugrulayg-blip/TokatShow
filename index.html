@@ -244,16 +244,17 @@ const YTIERS=[
   {min:0,    name:'KOCAMAN PASTA!', slaps:1,  shake:14, color:'#ffd9e6', w:'yumruk'}];
 function addSlaps(nick,uid,coins,pic,tierOv,hediye){
   const canli=(YUM()&&!CFG.video);
-  if(canli&&tierOv===SHARE) tierOv={...SHARE,name:'PAYLAŞ KOVASI!',shake:26,color:'#7fd4ff',w:'tekme'}; // takip: dev pasta, paylaşım: kova
+  if(canli&&tierOv===SHARE) tierOv={...SHARE,name:'PAYLAŞIM KOVASI!',shake:26,color:'#7fd4ff',w:'tekme'}; // takip: dev pasta, paylaşım: kova
+  const olay=canli&&tierOv===FOLLOW?'TAKİP PASTASI!':canli&&tierOv&&tierOv.name==='PAYLAŞIM KOVASI!'?'PAYLAŞIM KOVASI!':null;
   const buyuk=hediye||tierOv===FOLLOW||tierOv===SHARE||(tierOv&&tierOv.w==='tekme');
   const tier=tierOv||(canli?YTIERS:TIERS).find(t=>coins>=t.min);
-  { const n=nickTemiz(nick); if(n&&tier!==FLICK&&(buyuk||!canli)) isimOku(hediye?n+', '+hediye.ad+' ile pasta attı!':n+'!',true); }
+  { const n=nickTemiz(nick); if(n&&tier!==FLICK&&(buyuk||!canli)) isimOku(hediye?n+', '+hediye.ad+' ile pasta attı!':olay?n+(tierOv===FOLLOW?', takip pastası!':', paylaşım kovası!'):n+'!',true); }
   if(!tierOv&&tier.min>=1000) sun('kombo',800); else if(!tierOv&&tier.min>=100) sun('tekme',800);
   const dmg=CFG.video?coins:Math.min(coins,CFG.hp*CFG.tavan/100); // canlıda tek hediyenin hasarı sınırlı
   if(buyuk||!canli){ const b=board.get(uid)||{nick,coins:0,slaps:0}; b.nick=nick; b.coins+=coins; b.slaps+=adet(tier); board.set(uid,b); }
   if(slapQ.length>80){ slapQ[slapQ.length-1].coins+=dmg; return; }
   const d0=Math.random()<0.5?1:-1;
-  for(let i=0;i<adet(tier);i++) slapQ.push({nick,pic,hediye,coins:dmg/adet(tier),tier,dir:i%2?-d0:d0,first:i===0,w:tier.w==='mix'?mixW(i):(tier.w||'tokat')});
+  for(let i=0;i<adet(tier);i++) slapQ.push({nick,pic,hediye,etiket:olay||undefined,coins:dmg/adet(tier),tier,dir:i%2?-d0:d0,first:i===0,w:tier.w==='mix'?mixW(i):(tier.w||'tokat')});
 }
 let likeTop=0, likeHedef=0, pasta=null, cilgin=0; const vurT=[];
 function iyilestir(nick,now){ if(state!=='fight'||dmg<=0) return; dmg=Math.max(0,dmg-CFG.hp*0.012); F.cL*=0.92; F.cR*=0.92; if(F.tuy) F.tuy=Math.max(0,F.tuy-3);
@@ -302,7 +303,7 @@ function impact(sl,now){
     if(t.w==='mix') floats.push({txt:{tokat:'ŞAP!',yumruk:'ŞLOP!',tekme:'FIŞŞ!',balon:'PAT!'}[w],x:ix+dir*40,y:iy+90,col:'#fff',size:56,t0:now,dur:600,rot:dir*0.12});
     floats.push({tier:1,txt:t.name,x:ix+dir*-40,y:iy-60,col:t.color,size:t.flick?44:(t.shake>=26?96:70),t0:now,dur:900,rot:-dir*0.15});
     // vuranın adı karakterin göbeğinden yukarı süzülür (sırayla biraz sağa/sola kayar, üst üste binmesin)
-    nickN=(nickN+1)%3; floats.push({txt:sl.etiket?'@'+cut(sl.nick,14)+' · '+sl.etiket:sl.hediye?'@'+cut(sl.nick,12)+' · '+(sl.hediye.n>1?sl.hediye.n+'x ':'')+sl.hediye.ad+' ile attı!':'@'+cut(sl.nick,16),x:sl.hediye||sl.etiket?540:540+(nickN-1)*110,y:1480,col:sl.etiket?'#ffe14d':t.flick?'#9be7ff':'#fff',size:t.flick?52:sl.etiket?56:(sl.hediye?Math.min(54,Math.floor(1300/((sl.nick.length>12?13:sl.nick.length)+sl.hediye.ad.length+14))):66),t0:now,dur:2300,pic:sl.hediye&&sl.hediye.img||sl.pic,rise:560});
+    nickN=(nickN+1)%3; floats.push({txt:sl.etiket?'@'+cut(sl.nick,14)+' · '+sl.etiket:sl.hediye?'@'+cut(sl.nick,12)+' · '+(sl.hediye.n>1?sl.hediye.n+'x ':'')+sl.hediye.ad+' ile attı!':'@'+cut(sl.nick,16),x:sl.hediye||sl.etiket?540:540+(nickN-1)*110,y:1480,col:sl.etiket?'#ffe14d':t.flick?'#9be7ff':'#fff',size:t.flick?52:sl.etiket?Math.min(60,Math.floor(1500/(Math.min(14,sl.nick.length)+sl.etiket.length+4))):(sl.hediye?Math.min(54,Math.floor(1300/((sl.nick.length>12?13:sl.nick.length)+sl.hediye.ad.length+14))):66),t0:now,dur:2300,pic:sl.hediye&&sl.hediye.img||sl.pic,rise:560});
     while(floats.length>10) floats.shift();
   }
   if(t.w==='mix'&&!sl.first) floats.push({txt:{tokat:'ŞAP!',yumruk:'ŞLOP!',tekme:'FIŞŞ!',balon:'PAT!'}[w],x:ix+dir*40,y:iy+90,col:'#fff',size:56,t0:now,dur:600,rot:dir*0.12});
