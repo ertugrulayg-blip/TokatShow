@@ -1,5 +1,4 @@
-[
- ["mert","penalti/kurtar3.mp3","[excited Turkish football commentator, shouting] Olamaz! Kaleci gole izin vermedi!"],
+[["mert","penalti/kurtar3.mp3","[excited Turkish football commentator, shouting] Olamaz! Kaleci gole izin vermedi!"],
  ["mert","penalti/direk1.mp3","[excited Turkish football commentator, shouting] Direk! Top direkten döndü!"],
  ["mert","penalti/direk2.mp3","[excited Turkish football commentator, shouting] Ah! Az farkla dışarı!"],
  ["mert","penalti/berabere.mp3","[excited Turkish football commentator, shouting] Maç berabere bitti! Puanlar paylaşıldı!"],
@@ -18,5 +17,12 @@
  ["anlatici2","sunucu/p_bos2.mp3","[cheerful Turkish show host] Ortalık çok sakin!"],
  ["anlatici2","sunucu/p_bos3.mp3","[cheerful Turkish show host] Krema bekleniyor!"],
  ["anlatici2","sunucu/p_kova.mp3","[cheerful Turkish show host] Kova suyu geldi! Sırılsıklam oldu!"],
- ["anlatici2","sunucu/p_tuy.mp3","[cheerful Turkish show host] Tüyler uçuşuyor!"]
-]
+ ["anlatici2","sunucu/p_tuy.mp3","[cheerful Turkish show host] Tüyler uçuşuyor!"],
+ ["seyfullah","tanitim/t1.mp3","[energetic, epic trailer narrator] Destanlarımızı hiç böyle izlemedin!"],
+ ["seyfullah","tanitim/t2.mp3","[energetic, epic trailer narrator] Oğuz Kağan, beyaz perdede."],
+ ["seyfullah","tanitim/t3.mp3","[energetic, epic trailer narrator] Son Kam, çizgi filmde."],
+ ["seyfullah","tanitim/t4.mp3","[energetic, epic trailer narrator] Boğaç Han, minyatürde."],
+ ["seyfullah","tanitim/t5.mp3","[energetic, epic trailer narrator] Deli Dumrul, resimli kitapta."],
+ ["seyfullah","tanitim/t6.mp3","[energetic, epic trailer narrator] Basat ile Tepegöz, çizgi romanda!"],
+ ["seyfullah","tanitim/t7.mp3","[energetic, epic trailer narrator] Her destan, kendi diliyle."],
+ ["seyfullah","tanitim/t8.mp3","[energetic, epic trailer narrator] Daha fazlası için takip et!"]]
