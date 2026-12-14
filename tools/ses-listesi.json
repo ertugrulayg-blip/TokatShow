@@ -39,4 +39,7 @@
  ["efekt","robot/fx_gerilim.mp3","dark tense cinematic drone with low heartbeat pulses and ticking clock, movie trailer intro",8],
  ["efekt","robot/fx_muzik.mp3","energetic upbeat electronic game trailer music, punchy drums and synth bass, high energy",9],
  ["efekt","robot/fx_whoosh.mp3","fast cinematic whoosh swipe transition",1.2],
- ["efekt","robot/fx_boom.mp3","huge deep cinematic trailer boom impact with magical shimmer",3]]
+ ["efekt","robot/fx_boom.mp3","huge deep cinematic trailer boom impact with magical shimmer",3],
+ ["film","robot/r0.mp3","Üç robota karşı tek kalmıştı."],
+ ["film","robot/r2b.mp3","Düşmanlar aynı anda saldırıya geçti."],
+ ["film","robot/r5b.mp3","Static Squad! Bire bir, üçe üç, hikâye modu! Şimdi Google Play'de, ücretsiz!"]]
