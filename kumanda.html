@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex">
-<title>Pasta Şov Kumanda</title>
+<title>Tokat Şov Kumanda</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#14141c;color:#fff;font:16px/1.3 system-ui,Segoe UI,Roboto,sans-serif;padding:12px 12px 40px}
@@ -29,23 +29,22 @@ input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #
 <div id="ana" style="display:none">
 <div id="bar"><div id="bag">Bağlanıyor…</div><div id="ust">–</div></div>
 
-<h2>SEN AT</h2>
+<h2>SEN VUR</h2>
 <div class="g">
-  <button onclick="cmd({c:'vur',w:'tokat'})">🎂 Pasta</button>
-  <button style="background:#b87300" onclick="cmd({c:'vur',w:'yumruk'})">🎂 Dev pasta</button>
-  <button class="kirmizi" onclick="cmd({c:'vur',w:'tekme'})">🪣 Kova su</button>
-  <button class="mor" onclick="cmd({c:'vur',w:'kombo'})">🌧 Pasta yağmuru</button>
-  <button onclick="cmd({c:'vur',w:'tuy'})">🪶 Tavuk tüyü</button>
+  <button onclick="cmd({c:'vur',w:'tokat'})">✋ Tokat</button>
+  <button style="background:#b87300" onclick="cmd({c:'vur',w:'yumruk'})">🥊 Yumruk</button>
+  <button class="kirmizi" onclick="cmd({c:'vur',w:'tekme'})">🦶 Tekme</button>
+  <button class="mor" onclick="cmd({c:'vur',w:'kombo'})">💥 Kombo</button>
 </div>
 
-<h2>KREMA</h2>
+<h2>CAN</h2>
 <div class="g">
-  <button class="yesil" onclick="cmd({c:'doldur'})">🧻 Yüzü temizle</button>
-  <button class="kirmizi" onclick="cmd({c:'ko'})">🎂 Kremaya bula</button>
-  <button onclick="cmd({c:'hp',v:100})">Krema 100</button>
-  <button onclick="cmd({c:'hp',v:250})">Krema 250</button>
-  <button onclick="cmd({c:'hp',v:500})">Krema 500</button>
-  <button onclick="cmd({c:'hp',v:1000})">Krema 1000</button>
+  <button class="yesil" onclick="cmd({c:'doldur'})">❤️ Canı doldur</button>
+  <button class="kirmizi" onclick="cmd({c:'ko'})">💥 K.O. yap</button>
+  <button onclick="cmd({c:'hp',v:100})">Can 100</button>
+  <button onclick="cmd({c:'hp',v:250})">Can 250</button>
+  <button onclick="cmd({c:'hp',v:500})">Can 500</button>
+  <button onclick="cmd({c:'hp',v:1000})">Can 1000</button>
 </div>
 
 <h2>SESLİ OKUT</h2>
@@ -74,11 +73,11 @@ const Q=new URLSearchParams(location.search);
 let KOD=(Q.get('kod')||localStorage.getItem('tk_kod')||'').replace(/[^\w-]/g,'');
 const $=id=>document.getElementById(id), val=id=>$(id).value.trim();
 let D=null, sonD=0;
-const KALIP=[['👋 Hoş geldin','hosgeldin'],['🙏 Teşekkürler','tesekkur'],['🔥 Efsane','efsane'],['👑 Kral','kral'],['🫡 Takip','takip']];
+const KALIP=[['👋 Hoş geldin','hosgeldin'],['🙏 Teşekkürler','tesekkur'],['🔥 Efsane','efsane'],['👊 Hadi vur','hadivur'],['👑 Kral','kral'],['🫡 Takip','takip']];
 const CINS=[['🎲 Karışık','rast'],['👨 Erkek','erkek'],['👩 Kadın','kadin']]; let cins=localStorage.getItem('tk_cins')||'rast';
 function cinsCiz(){ $('cins').innerHTML=CINS.map(([l,v])=>`<button class="${v===cins?'yesil':''}" onclick="cins='${v}';localStorage.setItem('tk_cins',cins);cinsCiz()">${l}</button>`).join(''); }
-const SESLER=[['👏 Alkış','sfx/kalabalik.mp3'],['🔔 Zil','sfx/ko.mp3'],['💥 Mega','sfx/mega.mp3'],['✨ Ding','sfx/takip.mp3']];
-const SUNS=[['🎤 Yarısı','yari'],['🎤 Az kaldı','az'],['🎤 Son pasta','son'],['🎤 Sakin','bos']];
+const SESLER=[['👏 Alkış','sfx/kalabalik.mp3'],['🔔 K.O. zili','sfx/ko.mp3'],['✋ Şlak','sfx/tokat2.mp3'],['🥊 Yumruk','sfx/yumruk1.mp3'],['🦶 Tekme','sfx/tekme.mp3'],['💥 Mega','sfx/mega.mp3'],['✨ Ding','sfx/takip.mp3']];
+const SUNS=[['🎤 Gaz ver','yari'],['🎤 Az kaldı','az'],['🎤 Son vuruş','son'],['🎤 Kimse yok mu','bos']];
 function kodKaydet(){ KOD=val('kodIn').replace(/[^\w-]/g,''); if(!KOD) return; localStorage.setItem('tk_kod',KOD); basla(); }
 const sonCmd={};
 function cmd(o){ const ky=JSON.stringify(o), t=Date.now(); if(o.c!=='ping'&&t-(sonCmd[ky]||0)<800) return; sonCmd[ky]=t; o.k='cmd'; fetch('https://ntfy.sh/tokatsov-'+KOD,{method:'POST',body:JSON.stringify(o)}).catch(()=>{$('bag').textContent='⚠️ Gönderilemedi (internet?)';}); }
@@ -87,7 +86,7 @@ function kalipOku(k){ cmd({c:'kalip',s:k,n:val('nick'),g:cins}); }
 function ciz(){
   if(!D) return;
   const ad=id=>(D.list.find(x=>x.id===id)||{}).name||'–';
-  $('ust').innerHTML=`${ad(D.ch)} <small>· krema %${Math.round((D.hp-D.can)/D.hp*100)}${D.anket?'':' · sıradaki: '+ad(D.next)}</small>`;
+  $('ust').innerHTML=`${ad(D.ch)} <small>· can ${D.can}/${D.hp}${D.anket?'':' · sıradaki: '+ad(D.next)}</small>`;
   $('bSun').textContent='🎤 Sunucu: '+(D.sunucu?'AÇIK':'KAPALI'); $('bSun').className=D.sunucu?'yesil':'';
   $('bIsim').textContent='🗣 Nick okuma: '+(D.isim?'AÇIK':'KAPALI'); $('bIsim').className=D.isim?'yesil':'';
   $('kar').innerHTML=D.list.map(C=>{ const cik=D.out.includes(C.id);
@@ -110,7 +109,7 @@ function basla(){
   cinsCiz(); $('kalip').innerHTML=KALIP.map(([l,k])=>`<button class="mor" onclick="kalipOku('${k}')">${l}</button>`).join('');
   $('sesler').innerHTML=SESLER.map(([l,f])=>`<button onclick="cmd({c:'ses',f:'${f}'})">${l}</button>`).join('')
     + SUNS.map(([l,v])=>`<button class="mavi" onclick="cmd({c:'sun',v:'${v}'})">${l}</button>`).join('')
-    + `<button class="kirmizi" onclick="cmd({c:'laf'})">😈 Karakter laf atsın</button><button class="kirmizi" onclick="cmd({c:'ah'})">😲 Karakter ay desin</button>`;
+    + `<button class="kirmizi" onclick="cmd({c:'laf'})">😈 Karakter laf atsın</button><button class="kirmizi" onclick="cmd({c:'ah'})">😵 Karakter ah desin</button>`;
   $('serbest').onkeydown=e=>{ if(e.key==='Enter') soyle(val('serbest'),'serbest'); };
   setInterval(bagDurum,5000); baglan();
 }
