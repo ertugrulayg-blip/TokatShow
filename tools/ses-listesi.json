@@ -1,45 +1,262 @@
-[["mert","penalti/kurtar3.mp3","[excited Turkish football commentator, shouting] Olamaz! Kaleci gole izin vermedi!"],
- ["mert","penalti/direk1.mp3","[excited Turkish football commentator, shouting] Direk! Top direkten döndü!"],
- ["mert","penalti/direk2.mp3","[excited Turkish football commentator, shouting] Ah! Az farkla dışarı!"],
- ["mert","penalti/berabere.mp3","[excited Turkish football commentator, shouting] Maç berabere bitti! Puanlar paylaşıldı!"],
- ["mert","penalti/k_gs.mp3","[excited Turkish football commentator, shouting] Kazanan Galatasaray! Tebrikler Galatasaray taraftarı!"],
- ["mert","penalti/k_bjk.mp3","[excited Turkish football commentator, shouting] Kazanan Beşiktaş! Tebrikler Beşiktaş taraftarı!"],
- ["mert","penalti/k_fb.mp3","[excited Turkish football commentator, shouting] Kazanan Fenerbahçe! Tebrikler Fenerbahçe taraftarı!"],
- ["mert","penalti/m_0_1.mp3","[excited Turkish football commentator, shouting] Sıradaki maç: Galatasaray, Beşiktaş karşısında!"],
- ["mert","penalti/m_1_2.mp3","[excited Turkish football commentator, shouting] Sıradaki maç: Beşiktaş, Fenerbahçe karşısında!"],
- ["mert","penalti/m_2_0.mp3","[excited Turkish football commentator, shouting] Sıradaki maç: Fenerbahçe, Galatasaray karşısında!"],
- ["anlatici2","sunucu/p_yari1.mp3","[cheerful Turkish show host] Yüzünün yarısı kremaya bulandı!"],
- ["anlatici2","sunucu/p_az1.mp3","[cheerful Turkish show host] Az kaldı! Son pasta kimden gelecek?"],
- ["anlatici2","sunucu/p_son1.mp3","[cheerful Turkish show host] Son pasta! Yüzünde temiz yer kalmadı!"],
- ["anlatici2","sunucu/p_ko1.mp3","[cheerful Turkish show host] Ve kremaya bulandı! Tebrikler!"],
- ["anlatici2","sunucu/p_ko2.mp3","[cheerful Turkish show host] Tamamen kremaya bulandı! Muhteşem!"],
- ["anlatici2","sunucu/p_bos1.mp3","[cheerful Turkish show host] Yüzü tertemiz kaldı!"],
- ["anlatici2","sunucu/p_bos2.mp3","[cheerful Turkish show host] Ortalık çok sakin!"],
- ["anlatici2","sunucu/p_bos3.mp3","[cheerful Turkish show host] Krema bekleniyor!"],
- ["anlatici2","sunucu/p_kova.mp3","[cheerful Turkish show host] Kova suyu geldi! Sırılsıklam oldu!"],
- ["anlatici2","sunucu/p_tuy.mp3","[cheerful Turkish show host] Tüyler uçuşuyor!"],
- ["seyfullah","tanitim/t1.mp3","[energetic, epic trailer narrator] Destanlarımızı hiç böyle izlemedin!"],
- ["seyfullah","tanitim/t2.mp3","[energetic, epic trailer narrator] Oğuz Kağan, beyaz perdede."],
- ["seyfullah","tanitim/t3.mp3","[energetic, epic trailer narrator] Son Kam, çizgi filmde."],
- ["seyfullah","tanitim/t4.mp3","[energetic, epic trailer narrator] Boğaç Han, minyatürde."],
- ["seyfullah","tanitim/t5.mp3","[energetic, epic trailer narrator] Deli Dumrul, resimli kitapta."],
- ["seyfullah","tanitim/t6.mp3","[energetic, epic trailer narrator] Basat ile Tepegöz, çizgi romanda!"],
- ["seyfullah","tanitim/t7.mp3","[energetic, epic trailer narrator] Her destan, kendi diliyle."],
- ["seyfullah","tanitim/t8.mp3","[energetic, epic trailer narrator] Daha fazlası için takip et!"],
- ["seyfullah","tanitim/t7b.mp3","Her destan, kendi diliyle."],
- ["seyfullah","tanitim/t7c.mp3","Her bir destan, kendi diliyle anlatılıyor."],
- ["seyfullah","tanitim/t1b.mp3","Türk destanları, Türk mitolojisi ve dünya mitolojisi. Hiç böyle izlemediniz!"],
- ["seyfullah","tanitim/t7e.mp3","Bütün destanlar, kendi diliyle."],
- ["seyfullah","tanitim/t7f.mp3","Bütün destanlar, kendi diliyle.","eleven_multilingual_v2"],
- ["film","robot/r1.mp3","Üçe bir."],
- ["film","robot/r2.mp3","Herkes aynı anda saldırdı."],
- ["film","robot/r3.mp3","O ise... doğru anı bekledi."],
- ["film","robot/r4.mp3","Doğru zamanda, doğru hamle!"],
- ["film","robot/r5.mp3","Static Squad! Bire bir, üçe üç, kampanya! Şimdi Google Play'de, ücretsiz!"],
- ["efekt","robot/fx_gerilim.mp3","dark tense cinematic drone with low heartbeat pulses and ticking clock, movie trailer intro",8],
- ["efekt","robot/fx_muzik.mp3","energetic upbeat electronic game trailer music, punchy drums and synth bass, high energy",9],
- ["efekt","robot/fx_whoosh.mp3","fast cinematic whoosh swipe transition",1.2],
- ["efekt","robot/fx_boom.mp3","huge deep cinematic trailer boom impact with magical shimmer",3],
- ["film","robot/r0.mp3","Üç robota karşı tek kalmıştı."],
- ["film","robot/r2b.mp3","Düşmanlar aynı anda saldırıya geçti."],
- ["film","robot/r5b.mp3","Static Squad! Bire bir, üçe üç, hikâye modu! Şimdi Google Play'de, ücretsiz!"]]
+[
+ [
+  "mert",
+  "penalti/kurtar3.mp3",
+  "[excited Turkish football commentator, shouting] Olamaz! Kaleci gole izin vermedi!"
+ ],
+ [
+  "mert",
+  "penalti/direk1.mp3",
+  "[excited Turkish football commentator, shouting] Direk! Top direkten döndü!"
+ ],
+ [
+  "mert",
+  "penalti/direk2.mp3",
+  "[excited Turkish football commentator, shouting] Ah! Az farkla dışarı!"
+ ],
+ [
+  "mert",
+  "penalti/berabere.mp3",
+  "[excited Turkish football commentator, shouting] Maç berabere bitti! Puanlar paylaşıldı!"
+ ],
+ [
+  "mert",
+  "penalti/k_gs.mp3",
+  "[excited Turkish football commentator, shouting] Kazanan Galatasaray! Tebrikler Galatasaray taraftarı!"
+ ],
+ [
+  "mert",
+  "penalti/k_bjk.mp3",
+  "[excited Turkish football commentator, shouting] Kazanan Beşiktaş! Tebrikler Beşiktaş taraftarı!"
+ ],
+ [
+  "mert",
+  "penalti/k_fb.mp3",
+  "[excited Turkish football commentator, shouting] Kazanan Fenerbahçe! Tebrikler Fenerbahçe taraftarı!"
+ ],
+ [
+  "mert",
+  "penalti/m_0_1.mp3",
+  "[excited Turkish football commentator, shouting] Sıradaki maç: Galatasaray, Beşiktaş karşısında!"
+ ],
+ [
+  "mert",
+  "penalti/m_1_2.mp3",
+  "[excited Turkish football commentator, shouting] Sıradaki maç: Beşiktaş, Fenerbahçe karşısında!"
+ ],
+ [
+  "mert",
+  "penalti/m_2_0.mp3",
+  "[excited Turkish football commentator, shouting] Sıradaki maç: Fenerbahçe, Galatasaray karşısında!"
+ ],
+ [
+  "anlatici2",
+  "sunucu/p_yari1.mp3",
+  "[cheerful Turkish show host] Yüzünün yarısı kremaya bulandı!"
+ ],
+ [
+  "anlatici2",
+  "sunucu/p_az1.mp3",
+  "[cheerful Turkish show host] Az kaldı! Son pasta kimden gelecek?"
+ ],
+ [
+  "anlatici2",
+  "sunucu/p_son1.mp3",
+  "[cheerful Turkish show host] Son pasta! Yüzünde temiz yer kalmadı!"
+ ],
+ [
+  "anlatici2",
+  "sunucu/p_ko1.mp3",
+  "[cheerful Turkish show host] Ve kremaya bulandı! Tebrikler!"
+ ],
+ [
+  "anlatici2",
+  "sunucu/p_ko2.mp3",
+  "[cheerful Turkish show host] Tamamen kremaya bulandı! Muhteşem!"
+ ],
+ [
+  "anlatici2",
+  "sunucu/p_bos1.mp3",
+  "[cheerful Turkish show host] Yüzü tertemiz kaldı!"
+ ],
+ [
+  "anlatici2",
+  "sunucu/p_bos2.mp3",
+  "[cheerful Turkish show host] Ortalık çok sakin!"
+ ],
+ [
+  "anlatici2",
+  "sunucu/p_bos3.mp3",
+  "[cheerful Turkish show host] Krema bekleniyor!"
+ ],
+ [
+  "anlatici2",
+  "sunucu/p_kova.mp3",
+  "[cheerful Turkish show host] Kova suyu geldi! Sırılsıklam oldu!"
+ ],
+ [
+  "anlatici2",
+  "sunucu/p_tuy.mp3",
+  "[cheerful Turkish show host] Tüyler uçuşuyor!"
+ ],
+ [
+  "seyfullah",
+  "tanitim/t1.mp3",
+  "[energetic, epic trailer narrator] Destanlarımızı hiç böyle izlemedin!"
+ ],
+ [
+  "seyfullah",
+  "tanitim/t2.mp3",
+  "[energetic, epic trailer narrator] Oğuz Kağan, beyaz perdede."
+ ],
+ [
+  "seyfullah",
+  "tanitim/t3.mp3",
+  "[energetic, epic trailer narrator] Son Kam, çizgi filmde."
+ ],
+ [
+  "seyfullah",
+  "tanitim/t4.mp3",
+  "[energetic, epic trailer narrator] Boğaç Han, minyatürde."
+ ],
+ [
+  "seyfullah",
+  "tanitim/t5.mp3",
+  "[energetic, epic trailer narrator] Deli Dumrul, resimli kitapta."
+ ],
+ [
+  "seyfullah",
+  "tanitim/t6.mp3",
+  "[energetic, epic trailer narrator] Basat ile Tepegöz, çizgi romanda!"
+ ],
+ [
+  "seyfullah",
+  "tanitim/t7.mp3",
+  "[energetic, epic trailer narrator] Her destan, kendi diliyle."
+ ],
+ [
+  "seyfullah",
+  "tanitim/t8.mp3",
+  "[energetic, epic trailer narrator] Daha fazlası için takip et!"
+ ],
+ [
+  "seyfullah",
+  "tanitim/t7b.mp3",
+  "Her destan, kendi diliyle."
+ ],
+ [
+  "seyfullah",
+  "tanitim/t7c.mp3",
+  "Her bir destan, kendi diliyle anlatılıyor."
+ ],
+ [
+  "seyfullah",
+  "tanitim/t1b.mp3",
+  "Türk destanları, Türk mitolojisi ve dünya mitolojisi. Hiç böyle izlemediniz!"
+ ],
+ [
+  "seyfullah",
+  "tanitim/t7e.mp3",
+  "Bütün destanlar, kendi diliyle."
+ ],
+ [
+  "seyfullah",
+  "tanitim/t7f.mp3",
+  "Bütün destanlar, kendi diliyle.",
+  "eleven_multilingual_v2"
+ ],
+ [
+  "film",
+  "robot/r1.mp3",
+  "Üçe bir."
+ ],
+ [
+  "film",
+  "robot/r2.mp3",
+  "Herkes aynı anda saldırdı."
+ ],
+ [
+  "film",
+  "robot/r3.mp3",
+  "O ise... doğru anı bekledi."
+ ],
+ [
+  "film",
+  "robot/r4.mp3",
+  "Doğru zamanda, doğru hamle!"
+ ],
+ [
+  "film",
+  "robot/r5.mp3",
+  "Static Squad! Bire bir, üçe üç, kampanya! Şimdi Google Play'de, ücretsiz!"
+ ],
+ [
+  "efekt",
+  "robot/fx_gerilim.mp3",
+  "dark tense cinematic drone with low heartbeat pulses and ticking clock, movie trailer intro",
+  8
+ ],
+ [
+  "efekt",
+  "robot/fx_muzik.mp3",
+  "energetic upbeat electronic game trailer music, punchy drums and synth bass, high energy",
+  9
+ ],
+ [
+  "efekt",
+  "robot/fx_whoosh.mp3",
+  "fast cinematic whoosh swipe transition",
+  1.2
+ ],
+ [
+  "efekt",
+  "robot/fx_boom.mp3",
+  "huge deep cinematic trailer boom impact with magical shimmer",
+  3
+ ],
+ [
+  "film",
+  "robot/r0.mp3",
+  "Üç robota karşı tek kalmıştı."
+ ],
+ [
+  "film",
+  "robot/r2b.mp3",
+  "Düşmanlar aynı anda saldırıya geçti."
+ ],
+ [
+  "film",
+  "robot/r5b.mp3",
+  "Static Squad! Bire bir, üçe üç, hikâye modu! Şimdi Google Play'de, ücretsiz!"
+ ],
+ [
+  "seyfullah",
+  "tepegozreklam/r1.mp3",
+  "Oklar işlemiyor. Kılıç kesmiyor!"
+ ],
+ [
+  "seyfullah",
+  "tepegozreklam/r2.mp3",
+  "Günde iki adam, beş yüz koyun isteyen tek gözlü dev: Tepegöz!"
+ ],
+ [
+  "seyfullah",
+  "tepegozreklam/r3.mp3",
+  "Karşısına tek bir genç çıktı."
+ ],
+ [
+  "seyfullah",
+  "tepegozreklam/r4.mp3",
+  "Kızgın bir şiş… bir koç postu… ve büyük bir hile."
+ ],
+ [
+  "seyfullah",
+  "tepegozreklam/r5.mp3",
+  "Basat onu nasıl yendi?"
+ ],
+ [
+  "seyfullah",
+  "tepegozreklam/r6.mp3",
+  "Hikâyenin tamamı kanalda. Takip et!"
+ ]
+]
