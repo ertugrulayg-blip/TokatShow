@@ -30,4 +30,13 @@
  ["seyfullah","tanitim/t7c.mp3","Her bir destan, kendi diliyle anlatılıyor."],
  ["seyfullah","tanitim/t1b.mp3","Türk destanları, Türk mitolojisi ve dünya mitolojisi. Hiç böyle izlemediniz!"],
  ["seyfullah","tanitim/t7e.mp3","Bütün destanlar, kendi diliyle."],
- ["seyfullah","tanitim/t7f.mp3","Bütün destanlar, kendi diliyle.","eleven_multilingual_v2"]]
+ ["seyfullah","tanitim/t7f.mp3","Bütün destanlar, kendi diliyle.","eleven_multilingual_v2"],
+ ["film","robot/r1.mp3","Üçe bir."],
+ ["film","robot/r2.mp3","Herkes aynı anda saldırdı."],
+ ["film","robot/r3.mp3","O ise... doğru anı bekledi."],
+ ["film","robot/r4.mp3","Doğru zamanda, doğru hamle!"],
+ ["film","robot/r5.mp3","Static Squad! Bire bir, üçe üç, kampanya! Şimdi Google Play'de, ücretsiz!"],
+ ["efekt","robot/fx_gerilim.mp3","dark tense cinematic drone with low heartbeat pulses and ticking clock, movie trailer intro",8],
+ ["efekt","robot/fx_muzik.mp3","energetic upbeat electronic game trailer music, punchy drums and synth bass, high energy",9],
+ ["efekt","robot/fx_whoosh.mp3","fast cinematic whoosh swipe transition",1.2],
+ ["efekt","robot/fx_boom.mp3","huge deep cinematic trailer boom impact with magical shimmer",3]]
