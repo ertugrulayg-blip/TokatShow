@@ -1,0 +1,15 @@
+{
+  "not": "Yüzsüz sohbet avatarı klipleri. Hepsi aynı başlangıç karesinden (referans.png) üretilir, 9:16, ~5 sn, sessiz. Dosya adı = durum adı (.mp4). Kadraj burnun altından masaya kadar; yüz görünmez. Kıyafet kapalı ve gündelik.",
+  "referans": "Vertical smartphone livestream frame, front camera propped on a desk. A young adult woman sits at a wooden desk facing the camera; the frame is cropped just below her nose, showing her chin, neck and upper body down to the desk, eyes and upper face out of frame. She wears a loose, high-neck oversized cream knit sweater with long sleeves, hands resting on the desk holding a white ceramic coffee mug. Cozy home room behind her: soft blurred bookshelf, a small plant, warm fairy lights. Soft warm window daylight, natural skin texture, realistic phone camera look, slight grain. Modest, casual, everyday. No logos, no text.",
+  "ortak": "Static locked-off phone camera, same framing as the reference, face stays out of frame. Maintain exact appearance from reference image, consistent character, no deformation or drift. Ends back in the starting pose so the clip can loop.",
+  "klipler": {
+    "bekle":    "She sits calmly, breathing naturally, slowly takes a small sip of coffee and sets the mug back down, a soft relaxed smile at the chin.",
+    "selam":    "She sets the mug aside and gives a friendly wave to the camera with her right hand, then returns the hand to the mug.",
+    "kalp":     "She lets go of the mug and forms a heart shape with both hands in front of her chest toward the camera, holds it a moment, then lowers her hands.",
+    "alkis":    "She claps her hands happily a few times in front of her chest, shoulders lightly bouncing, then rests her hands on the desk.",
+    "sasirma":  "She quickly puts both hands over her mouth in surprised excitement, lips parted, then lowers her hands with a big smile.",
+    "gulme":    "She laughs, shoulders shaking, one hand lightly covering her mouth, then settles back holding the mug.",
+    "dusunme":  "She taps her chin thoughtfully with one finger and tilts slightly, as if reading a chat message, then nods.",
+    "tesekkur": "She places her right hand on her chest and gives a small grateful nod, smiling, then returns to holding the mug."
+  }
+}

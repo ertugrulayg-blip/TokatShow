@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sohbet Avatarı</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  #sahne{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:center;background:#1a1410;overflow:hidden}
+  video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+  video.on{opacity:1}
+  #yok{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;color:#f3e6d6;font-size:64px;text-align:center;background:radial-gradient(circle at 50% 40%,#5a4636,#1a1410)}
+  #yok small{font-size:32px;opacity:.7;margin-top:24px;max-width:800px}
+  #ai{position:absolute;top:40px;right:40px;background:rgba(0,0,0,.55);color:#fff;font-size:30px;padding:12px 22px;border-radius:40px;letter-spacing:.5px}
+  #bant{position:absolute;left:50%;bottom:260px;transform:translate(-50%,40px);opacity:0;transition:all .35s ease;background:rgba(255,255,255,.92);color:#2a1e14;font-size:52px;font-weight:700;padding:22px 44px;border-radius:60px;white-space:nowrap;max-width:960px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  #bant.on{opacity:1;transform:translate(-50%,0)}
+  #durum{position:absolute;left:40px;bottom:40px;color:#fff;font-size:26px;opacity:.6}
+  #test{position:absolute;left:40px;top:40px;display:none;flex-wrap:wrap;gap:12px;max-width:640px}
+  #test button{font-size:28px;padding:12px 20px;border:0;border-radius:14px;background:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="sahne">
+  <video id="v0" muted playsinline preload="auto"></video>
+  <video id="v1" muted playsinline preload="auto"></video>
+  <div id="yok"><span id="yokAd">bekle</span><small>Klip yok: avatar/klip/<b id="yokDosya">bekle.mp4</b> dosyasını ekle</small></div>
+  <div id="ai">✨ Yapay zekâ ile üretildi</div>
+  <div id="bant"></div>
+  <div id="durum">○ TikFinity bekleniyor</div>
+  <div id="test"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search);
+const CFG={
+  ws: Q.get('ws')||'ws://localhost:21213/',       // TikFinity WebSocket
+  klasor: Q.get('klasor')||'avatar/klip/',          // klip klasörü
+  begeni: +(Q.get('begeni')||100),                  // her N beğenide kalp
+  buyuk: +(Q.get('buyuk')||100),                    // bu jeton ve üstü hediye: alkış
+  dev: +(Q.get('dev')||1000),                       // bu jeton ve üstü: şaşırma
+  ai: Q.get('ai')!=='0'                             // yapay zekâ etiketi (TikTok kuralı; kapatma)
+};
+if(!CFG.ai) document.getElementById('ai').textContent='✨ YZ';
+
+// durum → öncelik (yüksek olan sıradakini geçer)
+const ONCELIK={sasirma:5,alkis:4,tesekkur:3,selam:2,kalp:2,gulme:1,dusunme:1};
+const BEKLE='bekle';
+
+// ---- ölçekleme ----
+const S=document.getElementById('sahne');
+function olcek(){ const k=Math.min(innerWidth/1080,innerHeight/1920); S.style.transform=`translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize',olcek); olcek();
+
+// ---- klip oynatıcı (iki video arasında yumuşak geçiş) ----
+const V=[document.getElementById('v0'),document.getElementById('v1')];
+let aktif=0, simdiki=null, kuyruk=[], eksik=new Set(), yokT=null;
+const yok=document.getElementById('yok');
+
+function oynat(ad){
+  simdiki=ad;
+  if(eksik.has(ad)){ yerTutucu(ad); return; }
+  const v=V[1-aktif], eski=V[aktif];
+  v.loop=(ad===BEKLE);
+  v.onerror=()=>{ eksik.add(ad); yerTutucu(ad); };
+  v.onended=()=>{ if(simdiki===ad) sonraki(); };
+  v.oncanplay=()=>{ v.oncanplay=null; yok.style.display='none';
+    v.play().catch(()=>{}); v.classList.add('on'); eski.classList.remove('on');
+    setTimeout(()=>{ if(!eski.classList.contains('on')) eski.pause(); },400); aktif=1-aktif; };
+  v.src=CFG.klasor+ad+'.mp4'; v.load();
+}
+function yerTutucu(ad){ // klip yokken test için: adını göster, 2 sn sonra devam et
+  V.forEach(v=>v.classList.remove('on'));
+  yok.style.display='flex'; document.getElementById('yokAd').textContent=ad; document.getElementById('yokDosya').textContent=ad+'.mp4';
+  clearTimeout(yokT); if(ad!==BEKLE) yokT=setTimeout(()=>{ if(simdiki===ad) sonraki(); },2000);
+}
+function sonraki(){
+  const n=kuyruk.shift();
+  if(n){ oynat(n.ad); if(n.yazi) bant(n.yazi); } else oynat(BEKLE);
+}
+function tepki(ad,yazi){
+  if(!ONCELIK[ad]) return;
+  if(simdiki===BEKLE||simdiki===null){ oynat(ad); if(yazi) bant(yazi); return; }
+  // aynı tepki zaten sıradaysa sadece yazıyı güncelle
+  const ayni=kuyruk.find(k=>k.ad===ad); if(ayni){ if(yazi) ayni.yazi=yazi; return; }
+  kuyruk.push({ad,yazi}); kuyruk.sort((a,b)=>ONCELIK[b.ad]-ONCELIK[a.ad]);
+  if(kuyruk.length>4) kuyruk.length=4;
+}
+
+// ---- isim bandı ----
+const B=document.getElementById('bant'); let bantT=null, bantQ=[];
+function bant(t){ bantQ.push(t); if(bantQ.length>3) bantQ.shift(); if(!bantT) bantGoster(); }
+function bantGoster(){ const t=bantQ.shift(); if(!t){ bantT=null; return; }
+  B.textContent=t; B.classList.add('on');
+  bantT=setTimeout(()=>{ B.classList.remove('on'); bantT=setTimeout(bantGoster,400); },2600); }
+
+// ---- TikFinity olayları ----
+const takip=new Set(), paylas=new Map(), seri=new Map(), sohbetT=new Map();
+let begeniTop=0, sonSohbet=0;
+const cut=(s,n)=>{ s=String(s||''); return s.length>n?s.slice(0,n-1)+'…':s; };
+
+function olay(ev,d){
+  const nick=cut(d.nickname||d.uniqueId||'biri',18), uid=d.uniqueId||d.userId||nick;
+  if(ev==='follow'){ if(takip.has(uid)) return; takip.add(uid); tepki('selam','👋 @'+nick+' takip etti'); }
+  else if(ev==='share'){ const t=Date.now(); if(t-(paylas.get(uid)||0)<60000) return; paylas.set(uid,t); tepki('tesekkur','🔁 @'+nick+' paylaştı, teşekkürler!'); }
+  else if(ev==='like'){ begeniTop+=+d.likeCount||1;
+    if(begeniTop>=CFG.begeni){ begeniTop=0; tepki('kalp','❤ @'+nick+' ve herkes, beğeniler için sağ olun'); } }
+  else if(ev==='gift'){
+    let n=+d.repeatCount||1;
+    if(d.giftType===1){ const k=uid+'|'+d.giftId, onceki=seri.get(k)||0;
+      if(!d.repeatEnd){ seri.set(k,n); return; } // seri bitince bir kez tepki ver
+      seri.delete(k); n=Math.max(n,onceki); }
+    const jeton=(+d.diamondCount||1)*n, ad=d.giftName||'hediye', x=n>1?' x'+n:'';
+    const t='🎁 @'+nick+' • '+ad+x;
+    if(jeton>=CFG.dev) tepki('sasirma',t+' 😱');
+    else if(jeton>=CFG.buyuk) tepki('alkis',t+' 👏');
+    else tepki('tesekkur',t+' 💛');
+  }
+  else if(ev==='chat'){ const m=String(d.comment||''), t=Date.now();
+    if(t-(sohbetT.get(uid)||0)<8000||t-sonSohbet<2500) return;
+    let ad=null;
+    if(/^\s*(selam|merhaba|slm|mrb|hey|hi|hello|sa\b|selamün)/i.test(m)||/👋/u.test(m)) ad='selam';
+    else if(/(haha|hah|kfj|sjsj|asd|😂|🤣|komik|lol)/iu.test(m)) ad='gulme';
+    else if(/\?\s*$/.test(m)) ad='dusunme';
+    else if(/(❤|♥|💖|💗|😍|kalp|seviyorum)/u.test(m)) ad='kalp';
+    if(!ad) return; sohbetT.set(uid,t); sonSohbet=t;
+    tepki(ad,'💬 @'+nick+': '+cut(m,28));
+  }
+}
+
+const D=document.getElementById('durum');
+function baglan(){
+  let ws; try{ ws=new WebSocket(CFG.ws); }catch(e){ setTimeout(baglan,3000); return; }
+  ws.onopen=()=>{ D.textContent='● TikFinity bağlı'; D.style.color='#7dff9a'; };
+  ws.onclose=()=>{ D.textContent='○ TikFinity bekleniyor'; D.style.color='#fff'; setTimeout(baglan,3000); };
+  ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(_){ return; } olay(m.event,m.data||{}); };
+}
+baglan();
+
+// ---- test paneli (?test=1 ya da T tuşu) ----
+const TP=document.getElementById('test');
+const TESTLER=[
+  ['Takip','follow',{nickname:'deneme'+Math.floor(Math.random()*99)}],
+  ['Paylaş','share',{nickname:'paylasan'}],
+  ['Gül (1)','gift',{nickname:'gulcu',giftName:'Gül',diamondCount:1}],
+  ['Hediye 199','gift',{nickname:'comert',giftName:'Parfüm',diamondCount:199}],
+  ['Hediye 1000','gift',{nickname:'kral',giftName:'Aslan',diamondCount:1000}],
+  ['Beğeni','like',{nickname:'begenici',likeCount:CFG.begeni}],
+  ['Selam','chat',{nickname:'izleyici',comment:'selam nasılsın'}],
+  ['Haha','chat',{nickname:'gulen',comment:'hahaha 😂'}],
+  ['Soru','chat',{nickname:'merakli',comment:'nerelisin?'}]
+];
+TESTLER.forEach(([y,ev,d],i)=>{ const b=document.createElement('button'); b.textContent=y;
+  b.onclick=()=>{ sohbetT.clear(); sonSohbet=0; olay(ev,Object.assign({uniqueId:'t'+Math.random()},d)); }; TP.appendChild(b); });
+if(Q.get('test')) TP.style.display='flex';
+addEventListener('keydown',e=>{ if(e.key==='t'||e.key==='T') TP.style.display=TP.style.display==='flex'?'none':'flex'; });
+
+oynat(BEKLE);
+</script>
+</body>
+</html>
