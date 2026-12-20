@@ -20,3 +20,8 @@ Test: `T` paneli açar; F takip, S paylaş, 1–4 hediye, L beğeni, P anket.
 
 ## Sesler
 `ses/` klasöründeki karakter sesleri ve efektler ElevenLabs ile `tools/ses-uret.js` üzerinden üretildi.
+
+## Balon Savaşı (yardım mı sabotaj mı?)
+`https://ertugrulayg-blip.github.io/TokatShow/balon.html`. İzleyiciler sohbete **1** yazıp YARDIM, **2** yazıp SABOTAJ ekibine girer. Ekibe girdikten sonra her mesaj, beğeni, takip ve hediye kendi tarafına güç verir. Yardımcılar balonu zirveye (1000 m) çıkarmaya, sabotajcılar samanlığa düşürmeye çalışır. Süre bitince balon yarının üstündeyse YARDIM kazanır. Takım seçmeden beğeni ya da hediye atan, kalabalığı az olan ekibe girer.
+Hediyeler: 10+ jeton kum torbası / kuş sürüsü, 100+ Süper Brülör / Fırtına, 1000+ Jet Motoru / Kasırga. Köşeye sıkışan ekibin gücü 1,5 katına çıkar.
+Ayarlar: `?sure=180&lobi=12&ozet=9&guc=1&bg=gok|green|transparent&kamera=sag|sol|yok&test=1`. Az izleyicide `guc=2` ile turlar hızlanır. Test için `T` paneli açar, `N` yeni tur başlatır.
