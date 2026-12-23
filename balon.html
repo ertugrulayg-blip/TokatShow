@@ -322,7 +322,7 @@ function ozel(u,ad,f,sn){ const now=performance.now(); timed.push({team:u.team,f
   bannerGoster(ad,'@'+cut(u.nick,16),TEAM[u.team].renk); shake=Math.max(shake,u.team==='s'?30:18);
   if(u.team==='s'){ if(uzayda()){ for(let i=0;i<(f>60?10:6);i++) setTimeout(()=>saldiri(u.nick,true),i*260); } else { rainUntil=Math.max(rainUntil,now+sn*1000); flash=1; gok(); } }
   else { flame=1.7; if(uzayda()) roket=1.6; if(f>60) warpUntil=now+sn*1000; vuuu(1.4); }
-  play('sfx/mega.mp3',0.7); }
+  gurultu(1.2,350,0.7); }
 function bannerGoster(txt,alt2,renk){ banner={txt,alt:alt2,renk,t0:performance.now()}; }
 function act(u,amt,tur){
   u.sonT=performance.now(); u.pts+=amt; recent.push({t:performance.now(),team:u.team,a:amt});
@@ -403,7 +403,7 @@ let AC=null; const bufs=new Map(), ready=new Map();
 function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(AC.state==='suspended') AC.resume(); return AC; }
 function load(f){ if(!bufs.has(f)) bufs.set(f,fetch('ses/'+f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>ac().decodeAudioData(a)).then(b=>{ ready.set(f,b); return b; }).catch(()=>null)); return bufs.get(f); }
 function play(f,vol=1){ const b=ready.get(f), A=ac(); if(!b||!A) return; const s=A.createBufferSource(), g=A.createGain(); s.buffer=b; g.gain.value=vol; s.connect(g).connect(A.destination); s.start(); }
-['sfx/mega.mp3','sfx/takip.mp3'].forEach(load);
+['sfx/takip.mp3'].forEach(load);
 let gurT=0; function gurultu(sn,frek,vol){ const A=ac(); if(!A) return; const n=Math.floor(A.sampleRate*sn), b=A.createBuffer(1,n,A.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
   const s=A.createBufferSource(), f=A.createBiquadFilter(), g=A.createGain(); s.buffer=b; f.type='lowpass'; f.frequency.value=frek; g.gain.value=vol; s.connect(f).connect(g).connect(A.destination); s.start(); }
 function vuuu(v){ const t=performance.now(); if(t-gurT<120) return; gurT=t; gurultu(0.45,900,0.35*v); }
