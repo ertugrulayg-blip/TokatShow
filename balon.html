@@ -30,11 +30,12 @@ canvas{height:100vh;max-width:100vw;object-fit:contain}
 </div>
 <script>
 'use strict';
-// ============ AYARLAR (adres sonuna: ?guc=1.5&yercekimi=3&kamera=sag|sol|yok&test=1&irtifa=500) ============
+// ============ AYARLAR (adres sonuna: ?guc=0.6&azami=30&yercekimi=3&kamera=sag|sol|yok&test=1&irtifa=500) ============
 const Q=new URLSearchParams(location.search);
 const CFG={
   wsUrl: Q.get('ws')||'ws://localhost:21213/', // TikFinity WebSocket
-  guc: +(Q.get('guc')||1.5),          // tüm etkilerin çarpanı (az izleyicide 2–3)
+  guc: +(Q.get('guc')||0.6),          // tüm etkilerin çarpanı (büyütürsen daha hızlı yükselir)
+  azami: +(Q.get('azami')||30),        // en yüksek hız (birim/sn); gezegenler hızla geçmesin
   yercekimi: +(Q.get('yercekimi')||3), // kimse dokunmazsa balon yavaşça iner (0 = asılı kalır)
   kamera: Q.get('kamera')||'sag',     // köşe kamerası için boş bırakılan yer (sag | sol | yok)
   aktif: +(Q.get('aktif')||3),         // bu kadar dakika hiçbir şey yapmayan listeden düşer (çıkan izleyici kalmasın)
@@ -311,7 +312,7 @@ function onChat(uid,nick,pic,t){
     if(!u){ u={nick,pic,team,pts:0,degisT:now,yazT:-1e9}; users.set(uid,u); katildi(u,false); }
     else if(u.team!==team&&now-u.degisT>20000){ u.team=team; u.degisT=now; katildi(u,false); } }
   if(!u) return; if(now-u.yazT<1500) return; u.yazT=now; act(u,9,'yaz'); }
-function onLike(uid,nick,pic,n){ act(uye(uid,nick,pic),Math.min(n,20)*1.2,'begeni'); }
+function onLike(uid,nick,pic,n){ act(uye(uid,nick,pic),Math.min(n,20)*0.6,'begeni'); }
 const uzayda=()=>dispAlt>=560, derinde=()=>dispAlt>=790;
 function onGift(uid,nick,pic,coins){ const u=uye(uid,nick,pic); act(u,10*Math.sqrt(coins),'hediye'); const Y=u.team==='y';
   if(coins>=1000) ozel(u, Y?(derinde()?'IŞIK HIZI!':'JET MOTORU!'):(derinde()?'UZAYLI İSTİLASI!':uzayda()?'METEOR FIRTINASI!':'KASIRGA!'), 85, 6);
@@ -326,7 +327,7 @@ function ozel(u,ad,f,sn){ const now=performance.now(); timed.push({team:u.team,f
 function bannerGoster(txt,alt2,renk){ banner={txt,alt:alt2,renk,t0:performance.now()}; }
 function act(u,amt,tur){
   u.sonT=performance.now(); u.pts+=amt; recent.push({t:performance.now(),team:u.team,a:amt});
-  vel=clamp(vel+(u.team==='y'?1:-1)*amt*CFG.guc,-160,160);
+  vel=clamp(vel+(u.team==='y'?1:-1)*amt*CFG.guc,-CFG.azami,CFG.azami);
   const by=balY(), bx=bxPos(), nm='@'+cut(u.nick,12);
   if(u.team==='y'){ flame=Math.min(1.6,flame+0.12+amt/120); if(uzayda()) roket=Math.min(1.6,roket+0.15+amt/100); kivilcim(); if(tur!=='begeni'||Math.random()<0.5) yuzen(nm+(tur==='hediye'?' 🎁':uzayda()?' 🚀':' 🔥'),bx-rnd(120,220),by+40,YC,tur==='hediye'?44:36,1400); if(Math.random()<0.4) vuuu(0.5); }
   else { if(tur==='begeni'&&Math.random()<0.5) yuzen(nm+' 💨',bx+rnd(120,220),by+40,SC,34,1200); else saldiri(u.nick,tur==='hediye'); }
@@ -345,7 +346,7 @@ function update(dt,now){
   isCalistir();
   for(let i=timed.length-1;i>=0;i--){ const T=timed[i]; if(now>T.until){ timed.splice(i,1); continue; } vel+=(T.team==='y'?1:-1)*T.f*CFG.guc*dt; if(T.team==='y'){ flame=Math.max(flame,1.2); if(uzayda()) roket=Math.max(roket,1.2); } }
   if(alt>0) vel-=CFG.yercekimi*dt;
-  vel*=Math.exp(-1.6*dt); alt+=vel*dt;
+  vel=clamp(vel*Math.exp(-1.6*dt),-CFG.azami,CFG.azami); alt+=vel*dt;
   // yere iniş: sert inerse sekip toz kaldırır
   if(alt<=0){ alt=0; if(vel<0){ if(vel<-20){ yereCarp(now,-vel); vel=-vel*0.25; } else vel=0; } }
   yerde=alt<1.5;

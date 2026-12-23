@@ -27,4 +27,4 @@ Kaptan Rıza'nın balonu tarladan başlar. Yerdeyken sağa sola dolaşır. Yard�
 Kazanma ve kaybetme yoktur. Her yeni bölgeye ulaşınca kutlama yapılır, en iyi yardımcı gösterilir. Yüksekten yere indirilince "YERE İNDİRDİLER!" yazar. En yüksek irtifa rekor olarak saklanır.
 Yazılar TikTok'un üst başlığı ve alttaki yorumlarla çakışmasın diye ekranın ortasında durur. Test modunda kapalı bölgeler kırmızıyla gösterilir.
 Sabotaj bölgeye göre değişir: alçakta kuşlar, uzayda göktaşları, derin uzayda UFO'lar. Hediyeler: 10+ jeton kum torbası / sürü saldırısı, 100+ Süper Brülör, Roket Motoru / Fırtına, Meteor Yağmuru, UFO Filosu, 1000+ Jet Motoru, Işık Hızı / Kasırga, Meteor Fırtınası, Uzaylı İstilası.
-Ayarlar: `?guc=1.5&yercekimi=3&kamera=sag|sol|yok&test=1&irtifa=500`. Az izleyicide `guc=3` kullan. `yercekimi=0` verirsen balon havada asılı kalır. Test için `T` paneli açar ve kapatır.
+Ayarlar: `?guc=0.6&azami=30&yercekimi=3&kamera=sag|sol|yok&test=1&irtifa=500`. `guc` her etkinin gücü, `azami` en yüksek hız; balon çok yavaşsa ikisini büyüt, gezegenler hızlı geçiyorsa küçült. `yercekimi=0` verirsen balon havada asılı kalır. Test için `T` paneli açar ve kapatır.
