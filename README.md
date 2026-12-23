@@ -22,9 +22,9 @@ Test: `T` paneli açar; F takip, S paylaş, 1–4 hediye, L beğeni, P anket.
 `ses/` klasöründeki karakter sesleri ve efektler ElevenLabs ile `tools/ses-uret.js` üzerinden üretildi.
 
 ## Balon Savaşı (yardım mı sabotaj mı?)
-`https://ertugrulayg-blip.github.io/TokatShow/balon.html`. İzleyiciler sohbete **1** yazıp YARDIM, **2** yazıp SABOTAJ ekibine girer. Ekibe girdikten sonra her mesaj, beğeni, takip ve hediye kendi tarafına güç verir. Balonda Kaptan Rıza var. Yardımcılar onu samanlıktan evrenin derinliklerine kadar uçurmaya çalışır: köy, bulutlar, uçak irtifası, stratosfer, uzay istasyonu, Ay, Mars, Jüpiter, Satürn, bulutsu ve en sonda kara delik. Sabotajcılar ise balonu samanlığa düşürmeye çalışır. Kamera balonu takip eder.
-Tur stratosferden başlar. Süre bitince balon YARI çizgisinin üstündeyse YARDIM kazanır. Takım seçmeden beğeni ya da hediye atan, kalabalığı az olan ekibe girer.
-Sabotaj bölgeye göre değişir: alçakta kuşlar, uzayda göktaşları, derin uzayda UFO'lar. Uzaya çıkınca kaptan kask takar, sepetteki roketler çalışır.
-Hediyeler: 10+ jeton kum torbası / sürü saldırısı, 100+ Süper Brülör, Roket Motoru / Fırtına, Meteor Yağmuru, UFO Filosu, 1000+ Jet Motoru, Işık Hızı / Kasırga, Meteor Fırtınası, Uzaylı İstilası. Köşeye sıkışan ekibin gücü 1,5 katına çıkar.
-Görseller (gezegenler, bulutlar, manzara) yayın açılırken tarayıcıda kodla üretilir, ayrı resim dosyası yoktur.
-Ayarlar: `?sure=180&lobi=12&ozet=9&guc=1&kamera=sag|sol|yok&test=1`. Az izleyicide `guc=2` ile turlar hızlanır. Test için `T` paneli açar, `N` yeni tur başlatır. `&irtifa=900` ile istediğin irtifadan başlatıp sahneyi görebilirsin.
+`https://ertugrulayg-blip.github.io/TokatShow/balon.html`. İzleyiciler sohbete **1** yazıp YARDIM, **2** yazıp SABOTAJ ekibine girer. Ekibe girdikten sonra her mesaj, beğeni, takip ve hediye kendi tarafına güç verir.
+Kaptan Rıza'nın balonu tarladan başlar. Yerdeyken sağa sola dolaşır. Yardımcılar yükselttikçe katmanları geçer: köy, bulutlar, uçak irtifası, stratosfer, yörünge, Ay, Mars, Jüpiter, Satürn, bulutsu, kara delik (yanından geçer), galaksiler arası, kuasarlar, kozmik ağ ve sonsuzluk. Tavan yoktur. Sabotajcılar balonu yere indirmeye çalışır. Kimse dokunmazsa balon yavaşça kendiliğinden iner.
+Kazanma ve kaybetme yoktur. Her yeni bölgeye ulaşınca kutlama yapılır, en iyi yardımcı gösterilir. Yüksekten yere indirilince "YERE İNDİRDİLER!" yazar. En yüksek irtifa rekor olarak saklanır.
+Yazılar TikTok'un üst başlığı ve alttaki yorumlarla çakışmasın diye ekranın ortasında durur. Test modunda kapalı bölgeler kırmızıyla gösterilir.
+Sabotaj bölgeye göre değişir: alçakta kuşlar, uzayda göktaşları, derin uzayda UFO'lar. Hediyeler: 10+ jeton kum torbası / sürü saldırısı, 100+ Süper Brülör, Roket Motoru / Fırtına, Meteor Yağmuru, UFO Filosu, 1000+ Jet Motoru, Işık Hızı / Kasırga, Meteor Fırtınası, Uzaylı İstilası.
+Ayarlar: `?guc=1.5&yercekimi=3&kamera=sag|sol|yok&test=1&irtifa=500`. Az izleyicide `guc=3` kullan. `yercekimi=0` verirsen balon havada asılı kalır. Test için `T` paneli açar ve kapatır.
